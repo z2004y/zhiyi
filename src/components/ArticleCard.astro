@@ -34,9 +34,10 @@ const href = `/blog/${post.id}/`;
         <Image
           src={heroImage}
           alt=""
-          width={720}
-          height={420}
+          widths={[320, 480, 720]}
+          sizes="(max-width: 480px) 100vw, (max-width: 768px) 60vw, 320px"
           loading={index < 2 ? 'eager' : 'lazy'}
+          decoding="async"
         />
       </div>
     )
@@ -61,7 +62,7 @@ const href = `/blog/${post.id}/`;
         <span class="category-dot" style={`--dot:${categoryColor(category)}`}></span>
         {category}
       </span>
-      <span class="meta-item">
+      <span class="meta-item meta-item--reading">
         <Icon name="clock" />
         {minutes} 分钟
       </span>

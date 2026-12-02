@@ -18,7 +18,6 @@ const categoryCounts = categories.map((cat) => ({
 <section class="post-list" data-post-list data-view="list" data-page-size="6" data-sort-mode="date" aria-label="文章列表">
   <div class="post-toolbar">
     <div class="filter-group" role="group" aria-label="按分类筛选">
-      <span class="toolbar-label"><Icon name="tag" /> 分类</span>
       <button class="chip" type="button" data-filter="all" aria-pressed="true">
         全部 <span class="chip-count">{posts.length}</span>
       </button>
@@ -31,9 +30,8 @@ const categoryCounts = categories.map((cat) => ({
       }
     </div>
     <div class="sort-group" role="group" aria-label="排序">
-      <span class="toolbar-label"><Icon name="clock" /> 排序</span>
-      <button class="chip" type="button" data-sort="date" aria-pressed="true">最新发布</button>
-      <button class="chip" type="button" data-sort="updated" aria-pressed="false">最近更新</button>
+      <button class="chip" type="button" data-sort="date" aria-pressed="true">发布</button>
+      <button class="chip" type="button" data-sort="updated" aria-pressed="false">更新</button>
       <button
         class="chip chip-icon"
         type="button"

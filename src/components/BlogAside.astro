@@ -63,22 +63,33 @@ const totalHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 4).lengt
 {
   totalHeadings > 0 && (
     <div class="toc-aside-group" aria-label="文章目录">
-      <div class="aside-drawer-header hide-above-tablet">
-        <div class="drawer-title">
-          <Icon name="toc" />
-          <span>文章目录</span>
-        </div>
-        <button class="drawer-close-btn" type="button" data-aside-close aria-label="关闭目录">
-          <Icon name="close" />
-        </button>
-      </div>
-
       <!-- 一体化紧凑目录卡片 -->
       <section class="widget widget--toc widget-compact-toc" aria-labelledby="toc-title">
         <div class="widget-header">
           <div class="widget-header-title">
             <Icon name="hash" />
             <span id="toc-title">文章目录</span>
+          </div>
+
+          <div class="widget-actions">
+            <button
+              class="widget-action-btn"
+              type="button"
+              data-font-toggle
+              aria-label="切换阅读排版"
+              title="切换阅读排版：现代 / 书页"
+            >
+              <Icon name="font" />
+            </button>
+            <button
+              class="widget-action-btn"
+              type="button"
+              data-comment-jump
+              aria-label="跳转到评论区"
+              title="跳转到评论区"
+            >
+              <Icon name="comment" />
+            </button>
           </div>
         </div>
 

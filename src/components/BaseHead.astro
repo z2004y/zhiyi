@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import { ClientRouter } from 'astro:transitions';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 interface Props {
@@ -27,8 +26,7 @@ const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#12151b" media="(prefers-color-scheme: dark)" />
-<link rel="icon" type="image/jpeg" href="/avatar.jpg" />
-<link rel="shortcut icon" href="/avatar.jpg" />
+<link rel="icon" href="/avatar.jpg" />
 <link rel="apple-touch-icon" href="/avatar.jpg" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
@@ -39,7 +37,7 @@ const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 />
 <meta name="generator" content={Astro.generator} />
 <link rel="canonical" href={canonicalURL} />
-<ClientRouter fallback="none" />
+<link rel="preload" href="/avatar.jpg" as="image" fetchpriority="low" />
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />

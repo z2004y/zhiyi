@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import SiteLayout from './SiteLayout.astro';
@@ -13,6 +12,8 @@ type Props = CollectionEntry<'blog'>['data'] & {
   headings?: MarkdownHeading[];
   readingMinutes?: number;
   wordCount?: number;
+  prevPost?: { title: string; href: string; date: Date } | null;
+  nextPost?: { title: string; href: string; date: Date } | null;
 };
 
 const {
@@ -26,6 +27,8 @@ const {
   headings = [],
   readingMinutes,
   wordCount,
+  prevPost = null,
+  nextPost = null,
 } = Astro.props;
 
 const tocHeadings = headings.filter(
@@ -34,180 +37,174 @@ const tocHeadings = headings.filter(
 ---
 
 <SiteLayout title={title} description={description} image={heroImage} isPost={true}>
-  <article class="post-article">
-    <div class="post-top-bar">
-      <button class="ptb-btn ptb-btn--menu" type="button" data-menu-toggle aria-label="打开导航菜单" title="导航菜单">
-        <Icon name="sidebar" />
-      </button>
+  <div class="prose">
+    <header class="title">
+      <h1 class="post-title">{title}</h1>
 
-      <nav class="post-breadcrumb" aria-label="面包屑导航">
-        <a href="/" class="crumb-link crumb-home" aria-label="首页" title="首页"><Icon name="home" /></a>
-        <Icon name="chevron-right" class="crumb-sep crumb-sep--1" />
-        <a href="/blog" class="crumb-link crumb-blog" title="全部文章">文章</a>
-        {
-          category && (
-            <>
-              <Icon name="chevron-right" class="crumb-sep crumb-sep--2" />
-              <a href={`/blog?category=${encodeURIComponent(category)}`} class="crumb-link crumb-category" title={`分类：${category}`}>
-                {category}
+      {
+        tags && tags.length > 0 && (
+          <div class="post-tags" aria-label="文章标签">
+            {tags.map((tag) => (
+              <a class="post-tag" href={`/tags/${encodeURIComponent(tag)}/`}>
+                <Icon name="tag" class="post-tag-icon" />
+                <span>{tag}</span>
               </a>
-            </>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="post-meta">
+        <span class="meta-item meta-date" title="发布日期">
+          <Icon name="calendar" />
+          <FormattedDate date={pubDate} />
+        </span>
+        {
+          updatedDate && updatedDate.valueOf() !== pubDate.valueOf() && (
+            <span class="meta-item meta-updated" title="最近更新">
+              <Icon name="pencil" />
+              <span class="sr-only">更新于 </span>
+              <FormattedDate date={updatedDate} />
+            </span>
           )
         }
-      </nav>
-
-      <div class="post-top-actions">
-        <button
-          class="ptb-btn"
-          type="button"
-          data-theme-cycle
-          data-theme-current="auto"
-          aria-label="切换主题"
-          title="切换主题：跟随系统 / 浅色 / 深色"
-        >
-          <Icon name="monitor" class="theme-icon theme-icon--auto" />
-          <Icon name="sun" class="theme-icon theme-icon--light" />
-          <Icon name="moon" class="theme-icon theme-icon--dark" />
-        </button>
-
-        <button
-          class="ptb-btn"
-          type="button"
-          data-font-toggle
-          aria-label="切换阅读排版"
-          title="切换阅读排版：现代 / 书页"
-        >
-          <Icon name="font" />
-        </button>
-
-        <button class="ptb-btn" type="button" data-copy-link aria-label="复制本文链接" title="复制本文链接">
-          <Icon name="link" />
-        </button>
-
         {
-          tocHeadings.length > 0 && (
-            <button class="ptb-btn hide-above-tablet" type="button" data-aside-toggle aria-label="打开文章目录" title="文章目录">
-              <Icon name="toc" />
-            </button>
+          category && (
+            <a class="meta-item meta-category" href={`/blog?category=${encodeURIComponent(category)}`} title={`分类：${category}`}>
+              <Icon name="folder" />
+              {category}
+            </a>
+          )
+        }
+        {
+          typeof wordCount === 'number' && wordCount > 0 && (
+            <span class="meta-item meta-words" title="全文字数">
+              <Icon name="text" />
+              {wordCount.toLocaleString()} 字
+            </span>
+          )
+        }
+        {
+          typeof readingMinutes === 'number' && readingMinutes > 0 && (
+            <span class="meta-item meta-reading" title="预计阅读时长">
+              <Icon name="clock" />
+              {readingMinutes} 分钟
+            </span>
+          )
+        }
+        {
+          WALINE_CONFIG.serverURL && (
+            <>
+              <span class="meta-item meta-views" title="阅读量">
+                <Icon name="eye" />
+                <span class="waline-pageview-count" data-path={Astro.url.pathname} />
+                <span class="sr-only">次阅读</span>
+              </span>
+              <span class="meta-item meta-comments" title="评论数">
+                <Icon name="comment" />
+                <span class="waline-comment-count" data-path={Astro.url.pathname} />
+                <span class="sr-only">条评论</span>
+              </span>
+            </>
           )
         }
       </div>
 
-      <span class="ptb-progress" aria-hidden="true">
-        <span class="ptb-progress-fill" data-top-progress></span>
-      </span>
-    </div>
+      {
+        description && (
+          <p class="dynamic">
+            <Icon name="sparkles" />
+            <span>{description}</span>
+          </p>
+        )
+      }
+    </header>
 
     {
-      heroImage && (
-        <div class="hero-image">
-          <Image width={1020} height={510} src={heroImage} alt={title} loading="eager" />
-        </div>
+      tocHeadings.length > 0 && (
+        <details class="article-toc-inline hide-above-tablet">
+          <summary class="toc-inline-summary">
+            <span class="toc-inline-title">
+              <Icon name="toc" />
+              <span>文章目录</span>
+            </span>
+            <span class="toc-inline-count">共 {tocHeadings.length} 节</span>
+          </summary>
+          <nav class="toc-inline-nav" aria-label="文章目录">
+            <ol class="toc-inline-list">
+              {tocHeadings.map((h) => (
+                <li class={`toc-inline-item depth-${h.depth}`}>
+                  <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
       )
     }
 
-    <div class="prose">
-      <header class="title">
-        <h1 class="post-title">{title}</h1>
+    <slot />
 
-        {
-          tags && tags.length > 0 && (
-            <div class="post-tags" aria-label="文章标签">
-              {tags.map((tag) => (
-                <a class="post-tag" href={`/tags/${encodeURIComponent(tag)}/`}>
-                  <Icon name="tag" class="post-tag-icon" />
-                  <span>{tag}</span>
-                </a>
-              ))}
-            </div>
-          )
-        }
-
-        <div class="post-meta">
-          <span class="meta-item meta-date" title="发布日期">
-            <Icon name="calendar" />
-            <FormattedDate date={pubDate} />
-          </span>
-          {
-            updatedDate && updatedDate.valueOf() !== pubDate.valueOf() && (
-              <span class="meta-item meta-updated" title="最近更新">
-                <Icon name="pencil" />
-                <span class="sr-only">更新于 </span>
-                <FormattedDate date={updatedDate} />
-              </span>
-            )
-          }
-          {
-            category && (
-              <a class="meta-item meta-category" href={`/blog?category=${encodeURIComponent(category)}`} title={`分类：${category}`}>
-                <Icon name="folder" />
-                {category}
-              </a>
-            )
-          }
-          {
-            typeof wordCount === 'number' && wordCount > 0 && (
-              <span class="meta-item meta-words" title="全文字数">
-                <Icon name="text" />
-                {wordCount.toLocaleString()} 字
-              </span>
-            )
-          }
-          {
-            typeof readingMinutes === 'number' && readingMinutes > 0 && (
-              <span class="meta-item meta-reading" title="预计阅读时长">
-                <Icon name="clock" />
-                {readingMinutes} 分钟
-              </span>
-            )
-          }
-          {
-            WALINE_CONFIG.serverURL && (
-              <>
-                <span class="meta-item meta-views" title="阅读量">
-                  <Icon name="eye" />
-                  <span class="waline-pageview-count" data-path={Astro.url.pathname} />
-                  <span class="sr-only">次阅读</span>
-                </span>
-                <span class="meta-item meta-comments" title="评论数">
-                  <Icon name="comment" />
-                  <span class="waline-comment-count" data-path={Astro.url.pathname} />
-                  <span class="sr-only">条评论</span>
-                </span>
-              </>
-            )
-          }
-        </div>
-      </header>
-
-      {
-        tocHeadings.length > 0 && (
-          <details class="article-toc-inline hide-above-tablet">
-            <summary class="toc-inline-summary">
-              <span class="toc-inline-title">
-                <Icon name="toc" />
-                <span>文章目录</span>
-              </span>
-              <span class="toc-inline-count">共 {tocHeadings.length} 节</span>
-            </summary>
-            <nav class="toc-inline-nav" aria-label="文章目录">
-              <ol class="toc-inline-list">
-                {tocHeadings.map((h) => (
-                  <li class={`toc-inline-item depth-${h.depth}`}>
-                    <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </details>
-        )
-      }
-
-      <slot />
+    <div class="post-license">
+      <div class="license-title">许可协议</div>
+      <div class="license-content">
+        <p>
+          本文采用
+          <a
+            class="license-link"
+            href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="cc" class="license-icon" />
+            <span>署名-非商业性使用-相同方式共享 4.0 国际</span>
+          </a>
+          许可协议，转载请注明出处
+        </p>
+      </div>
     </div>
+  </div>
 
-    <WalineComment />
-  </article>
+  <nav class="surround-post" aria-label="上一篇与下一篇">
+    {
+      prevPost ? (
+        <a class="surround-link" href={prevPost.href} title={`上一篇：${prevPost.title}`}>
+          <Icon name="arrow-left" class="surround-icon" />
+          <div class="surround-text">
+            <strong class="surround-title">{prevPost.title}</strong>
+            <span class="surround-date"><FormattedDate date={prevPost.date} /></span>
+          </div>
+        </a>
+      ) : (
+        <span class="surround-link is-empty">
+          <Icon name="coffee" class="surround-icon" />
+          <div class="surround-text">
+            <strong class="surround-title">已是最早一篇</strong>
+          </div>
+        </span>
+      )
+    }
+    {
+      nextPost ? (
+        <a class="surround-link" href={nextPost.href} data-align="end" title={`下一篇：${nextPost.title}`}>
+          <Icon name="arrow-right" class="surround-icon" />
+          <div class="surround-text">
+            <strong class="surround-title">{nextPost.title}</strong>
+            <span class="surround-date"><FormattedDate date={nextPost.date} /></span>
+          </div>
+        </a>
+      ) : (
+        <span class="surround-link is-empty" data-align="end">
+          <Icon name="coffee" class="surround-icon" />
+          <div class="surround-text">
+            <strong class="surround-title">已是最新一篇</strong>
+          </div>
+        </span>
+      )
+    }
+  </nav>
+
+  <WalineComment />
 
   <BlogAside
     slot="aside"

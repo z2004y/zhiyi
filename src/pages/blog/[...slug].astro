@@ -4,17 +4,37 @@ import BlogPost from '../../layouts/BlogPost.astro';
 import { readingTime, wordCount } from '../../utils';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
+  const posts = (await getCollection('blog')).sort(
+    (a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
+  );
+
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: post,
+    props: {
+      post,
+      prevPost: posts[index - 1] ?? null,
+      nextPost: posts[index + 1] ?? null,
+    },
   }));
 }
 
-type Props = CollectionEntry<'blog'>;
+type Props = {
+  post: CollectionEntry<'blog'>;
+  prevPost: CollectionEntry<'blog'> | null;
+  nextPost: CollectionEntry<'blog'> | null;
+};
 
-const post = Astro.props;
+const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
+
+const toNeighbor = (entry: CollectionEntry<'blog'> | null) =>
+  entry
+    ? {
+        title: entry.data.title,
+        href: `/blog/${entry.id}/`,
+        date: entry.data.pubDate,
+      }
+    : null;
 ---
 
 <BlogPost
@@ -22,6 +42,8 @@ const { Content, headings } = await render(post);
   headings={headings}
   readingMinutes={readingTime(post)}
   wordCount={wordCount(post)}
+  prevPost={toNeighbor(prevPost)}
+  nextPost={toNeighbor(nextPost)}
 >
   <Content />
 </BlogPost>

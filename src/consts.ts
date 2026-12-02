@@ -132,8 +132,8 @@ export const WALINE_CONFIG = {
   lang: 'zh-CN',
   placeholder: '说点什么…',
   emoji: [
-    'https://unpkg.com/@waline/emojis@1.3.3/weibo',
-    'https://unpkg.com/@waline/emojis@1.3.3/bilibili',
+    'https://unpkg.com/@waline/emojis@1.4.0/weibo',
+    'https://unpkg.com/@waline/emojis@1.4.0/bilibili',
   ],
   pageview: true,
   comment: true,

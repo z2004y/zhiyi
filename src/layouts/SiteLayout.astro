@@ -58,11 +58,9 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
 
       {
         hasAside && (
-          <div class="blog-aside-track">
-            <aside class="blog-aside-fixed" aria-label="文章辅助信息">
-              <slot name="aside" />
-            </aside>
-          </div>
+          <aside class="blog-aside-track" aria-label="文章辅助信息">
+            <slot name="aside" />
+          </aside>
         )
       }
 
@@ -131,7 +129,8 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           aria-label="回到顶部"
           title="回到顶部"
         >
-          <div class="top-text">
+          <span class="sr-only">回到顶部</span>
+          <div class="top-text" aria-hidden="true">
             <span class="text" data-top-percent>0</span>
             <span class="unit">%</span>
           </div>
@@ -261,13 +260,9 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         document.querySelectorAll<HTMLElement>('[data-theme-set]').forEach((btn) => {
           const isCurrent = btn.dataset.themeSet === curTheme;
           btn.classList.toggle('active', isCurrent);
-          btn.setAttribute('aria-checked', String(isCurrent));
+          btn.setAttribute('aria-pressed', String(isCurrent));
         });
 
-        document.querySelectorAll<HTMLElement>('[data-theme-cycle]').forEach((btn) => {
-          btn.dataset.themeCurrent = curTheme;
-          btn.setAttribute('aria-label', `当前主题：${themeLabels[curTheme]}，点击切换`);
-        });
       }
 
       function applyTheme(theme: Theme, persist = true) {
@@ -334,13 +329,90 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         });
       }
 
+      /* ---------- 文章页侧边栏：桌面端常驻折叠，移动端抽屉 ---------- */
+      const DESKTOP_QUERY = '(min-width: 1024px)';
+      const isDesktopLayout = () => window.matchMedia(DESKTOP_QUERY).matches;
+      const DOCK_KEY = 'post-sidebar-docked';
+
+      function getShell() {
+        return document.querySelector<HTMLElement>('.blog-shell');
+      }
+
+      /** 当前是否处于「桌面端展开的常驻侧栏」状态 */
+      function isSidebarDocked() {
+        const shell = getShell();
+        return Boolean(shell?.classList.contains('is-post-page') && shell.classList.contains('is-sidebar-docked'));
+      }
+
+      /**
+       * 只在文章中生效：桌面端侧栏默认折叠；展开后是静态列，不遮罩、不锁滚动。
+       * 移动/平板仍用抽屉，由 is-open 控制。
+       */
+      function syncMenuAria() {
+        const docked = isSidebarDocked();
+        const drawerOpen = document.getElementById('blog-sidebar')?.classList.contains('is-open') ?? false;
+        const expanded = docked || drawerOpen;
+        document.querySelectorAll<HTMLElement>('[data-menu-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-expanded', String(expanded));
+          if (isDesktopLayout() && Boolean(getShell()?.classList.contains('is-post-page'))) {
+            btn.title = docked ? '收起侧边栏' : '展开侧边栏';
+            btn.setAttribute('aria-label', docked ? '收起侧边栏' : '展开侧边栏');
+          }
+        });
+      }
+
+      function applySidebarDocked(docked: boolean) {
+        const shell = getShell();
+        if (!shell?.classList.contains('is-post-page')) return;
+        shell.classList.toggle('is-sidebar-docked', docked);
+        try {
+          localStorage.setItem(DOCK_KEY, docked ? '1' : '0');
+        } catch {}
+        syncMenuAria();
+      }
+
+      function restoreSidebarDocked() {
+        const shell = getShell();
+        if (!shell?.classList.contains('is-post-page')) return;
+        let saved = '0';
+        try {
+          saved = localStorage.getItem(DOCK_KEY) ?? '0';
+        } catch {}
+        shell.classList.toggle('is-sidebar-docked', saved === '1');
+        syncMenuAria();
+      }
+
+      /** 从抽屉态切回桌面时清理遗留的遮罩与滚动锁 */
+      function resetMobileDrawer() {
+        const sidebar = document.getElementById('blog-sidebar');
+        const asideTrack = document.querySelector<HTMLElement>('.blog-aside-track');
+        const overlay = document.querySelector<HTMLElement>('[data-sidebar-overlay]');
+        sidebar?.classList.remove('is-open');
+        asideTrack?.classList.remove('is-open');
+        overlay?.classList.remove('is-visible');
+        document.querySelectorAll('[data-aside-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+        if (document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+        syncMenuAria();
+      }
+
       function initPage() {
+        /* 首屏必需：主题、排版、侧栏状态（都只改属性，不读布局） */
         applyTheme(getSavedTheme(), false);
         syncFontState();
-        initPostLists();
-        initToc();
-        enhanceReading();
-        initGlobalSearch();
+        restoreSidebarDocked();
+
+        /* 非关键：延到空闲帧，避免与首次渲染争主线程 */
+        const enhance = () => {
+          initPostLists();
+          initToc();
+          enhanceReading();
+          initGlobalSearch();
+        };
+        if ('requestIdleCallback' in window) {
+          (window as any).requestIdleCallback(enhance, { timeout: 2000 });
+        } else {
+          window.setTimeout(enhance, 1);
+        }
       }
 
       /* ---------- 文章筛选、排序与分页 (参考 blog.zhilu.site) ---------- */
@@ -403,13 +475,19 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
             const key = sort === 'updated' ? 'updated' : 'date';
             list.dataset.sortMode = sort;
 
-            // 1. 排序
+            // 1. 排序（首次渲染已是正确顺序，比对后无变化就不动 DOM，避免强制重排）
             const sortedCards = [...cards].sort((a, b) => {
               const delta =
                 new Date(a.dataset[key] || '').valueOf() - new Date(b.dataset[key] || '').valueOf();
               return direction === 1 ? delta : -delta;
             });
-            sortedCards.forEach((card) => grid?.appendChild(card));
+            const domOrder = [...(grid?.children ?? [])];
+            const orderChanged = sortedCards.some((card, i) => domOrder[i] !== card);
+            if (orderChanged) {
+              const frag = document.createDocumentFragment();
+              sortedCards.forEach((card) => frag.appendChild(card));
+              grid?.appendChild(frag);
+            }
 
             // 2. 筛选
             const matchedCards = sortedCards.filter((card) => {
@@ -678,11 +756,10 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           const tools = document.createElement('div');
           tools.className = 'code-block-tools';
 
-          /* 长代码默认折叠，可展开：按行数和渲染高度双重判定 */
+          /* 长代码默认折叠：按行数判定（不读 getBoundingClientRect，避免逐个强制重排） */
           const lineCount = pre.querySelectorAll('code > .line').length ||
             (pre.textContent ?? '').split('\n').length;
-          const renderedHeight = pre.getBoundingClientRect().height;
-          const isLongCode = lineCount > 20 || renderedHeight > 440;
+          const isLongCode = lineCount > 20;
           if (isLongCode) {
             pre.dataset.lineCount = String(lineCount);
             const foldButton = document.createElement('button');
@@ -756,6 +833,14 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           anchor.setAttribute('aria-label', `链接到「${heading.textContent}」`);
           anchor.textContent = '#';
           heading.appendChild(anchor);
+        });
+
+        /* Markdown 任务列表的 checkbox 是 disabled 的纯展示元素，补上可访问名称 */
+        document.querySelectorAll<HTMLInputElement>('.prose .task-list-item > input[type="checkbox"]').forEach((box) => {
+          if (box.hasAttribute('aria-label')) return;
+          const item = box.closest('.task-list-item');
+          const text = item?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60) ?? '';
+          box.setAttribute('aria-label', `${box.checked ? '已完成' : '未完成'}：${text}`);
         });
 
         ensureZoomOverlay();
@@ -1005,15 +1090,6 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         const percent = document.querySelector<HTMLElement>('[data-top-percent]');
         if (percent) percent.textContent = String(percentVal);
 
-        const progressFill = document.querySelector<HTMLElement>('[data-top-progress]');
-        if (progressFill) progressFill.style.transform = `scaleX(${ratio})`;
-
-        const topBar = document.querySelector<HTMLElement>('.post-top-bar');
-        if (topBar) {
-          // 滚动超过阈值后常驻（不再随方向隐藏）：顶栏同时承载阅读进度
-          topBar.classList.toggle('is-visible', scrollY > 120);
-        }
-
         const blur = document.querySelector<HTMLElement>('.post-header__blur');
         if (blur) {
           const fade = Math.max(0.12, 0.6 - scrollY / (window.innerHeight * 2));
@@ -1025,13 +1101,14 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
       if (!window.__blogEventsBound) {
         window.__blogEventsBound = true;
 
-        document.addEventListener('astro:page-load', initPage);
         if (document.readyState !== 'loading') initPage();
         else document.addEventListener('DOMContentLoaded', initPage, { once: true });
 
         window.addEventListener('scroll', updateFloatingState, { passive: true });
         window.addEventListener('resize', () => {
           if (document.querySelector('.zoom-img')) closeZoom();
+          /* 从抽屉态回到桌面宽度时，清掉遗留的遮罩与滚动锁 */
+          if (isDesktopLayout()) resetMobileDrawer();
           updateFloatingState();
         });
 
@@ -1043,13 +1120,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         document.addEventListener('keydown', (event) => {
           if (event.key === 'Escape') {
             closeZoom();
-            const sidebar = document.getElementById('blog-sidebar');
-            const asideTrack = document.querySelector<HTMLElement>('.blog-aside-track');
-            sidebar?.classList.remove('is-open');
-            asideTrack?.classList.remove('is-open');
-            document.querySelector('[data-sidebar-overlay]')?.classList.remove('is-visible');
-            document.querySelectorAll('[data-menu-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-            document.querySelectorAll('[data-aside-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            resetMobileDrawer();
             if (document.body.style.overflow === 'hidden' && !document.querySelector('.zoom-img')) {
               document.body.style.overflow = '';
             }
@@ -1086,17 +1157,6 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
             return;
           }
 
-          /* 顶栏主题按钮：按 跟随系统 → 浅色 → 深色 循环 */
-          const themeCycleBtn = target.closest<HTMLButtonElement>('[data-theme-cycle]');
-          if (themeCycleBtn) {
-            event.preventDefault();
-            const order: Theme[] = ['auto', 'light', 'dark'];
-            const now = (rootEl.dataset.theme as Theme) || 'auto';
-            const next = order[(order.indexOf(now) + 1) % order.length];
-            switchThemeTo(next);
-            return;
-          }
-
           const wechatLink = target.closest<HTMLAnchorElement>('a[href="#wechat"]');
           if (wechatLink) {
             event.preventDefault();
@@ -1124,35 +1184,6 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
               'aria-label',
               expanded ? '收起代码' : `展开全部 ${lines} 行代码`,
             );
-            return;
-          }
-
-          const copyLinkBtn = target.closest<HTMLButtonElement>('[data-copy-link]');
-          if (copyLinkBtn) {
-            const markDone = () => {
-              copyLinkBtn.classList.add('is-done');
-              document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: '本文链接已复制' } }));
-              window.setTimeout(() => copyLinkBtn.classList.remove('is-done'), 1600);
-            };
-            try {
-              await navigator.clipboard.writeText(window.location.href);
-              markDone();
-            } catch {
-              /* 降级：旧式 execCommand 复制 */
-              const ta = document.createElement('textarea');
-              ta.value = window.location.href;
-              ta.setAttribute('readonly', '');
-              ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
-              document.body.appendChild(ta);
-              ta.select();
-              let ok = false;
-              try {
-                ok = document.execCommand('copy');
-              } catch {}
-              ta.remove();
-              if (ok) markDone();
-              else document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: window.location.href } }));
-            }
             return;
           }
 
@@ -1190,6 +1221,18 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
 
           if (target.closest('[data-scroll-top]')) {
             window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+            return;
+          }
+
+          /* 目录卡头：跳转到评论区 */
+          if (target.closest('[data-comment-jump]')) {
+            const commentEl =
+              document.querySelector<HTMLElement>('.z-comment') ??
+              document.getElementById('waline');
+            if (commentEl) {
+              const top = commentEl.getBoundingClientRect().top + window.scrollY - 24;
+              window.scrollTo({ top, behavior: reduceMotion() ? 'auto' : 'smooth' });
+            }
             return;
           }
 
@@ -1235,6 +1278,14 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
 
           const menuToggle = target.closest<HTMLButtonElement>('[data-menu-toggle]');
           if (menuToggle) {
+            const shell = getShell();
+
+            /* 桌面端文章页：按钮只控制常驻侧栏的展开/折叠，不遮罩、不锁滚动 */
+            if (isDesktopLayout() && shell?.classList.contains('is-post-page')) {
+              applySidebarDocked(!isSidebarDocked());
+              return;
+            }
+
             const sidebar = document.getElementById('blog-sidebar');
             const overlay = document.querySelector<HTMLElement>('[data-sidebar-overlay]');
             const asideTrack = document.querySelector<HTMLElement>('.blog-aside-track');
@@ -1245,27 +1296,19 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
               document.querySelectorAll('[data-aside-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
               sidebar?.classList.add('is-open');
               overlay?.classList.add('is-visible');
-              document.querySelectorAll('[data-menu-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
               document.body.style.overflow = 'hidden';
             } else {
               sidebar?.classList.remove('is-open');
               overlay?.classList.remove('is-visible');
-              document.querySelectorAll('[data-menu-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
               document.body.style.overflow = '';
             }
+            syncMenuAria();
             return;
           }
 
           const drawerClose = target.closest('[data-sidebar-close], [data-aside-close], [data-sidebar-overlay]');
           if (drawerClose) {
-            const sidebar = document.getElementById('blog-sidebar');
-            const asideTrack = document.querySelector<HTMLElement>('.blog-aside-track');
-            const overlay = document.querySelector<HTMLElement>('[data-sidebar-overlay]');
-            sidebar?.classList.remove('is-open');
-            asideTrack?.classList.remove('is-open');
-            overlay?.classList.remove('is-visible');
-            document.querySelectorAll('[data-menu-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-            document.querySelectorAll('[data-aside-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            resetMobileDrawer();
             document.body.style.overflow = '';
             return;
           }
@@ -1276,7 +1319,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
             const overlay = document.querySelector<HTMLElement>('[data-sidebar-overlay]');
             sidebar?.classList.remove('is-open');
             overlay?.classList.remove('is-visible');
-            document.querySelectorAll('[data-menu-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            syncMenuAria();
             document.body.style.overflow = '';
           }
 
@@ -1298,7 +1341,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
             if (targetHeading) {
               e.preventDefault();
               const executeScroll = () => {
-                const top = targetHeading.getBoundingClientRect().top + window.scrollY - 80;
+                const top = targetHeading.getBoundingClientRect().top + window.scrollY - 24;
                 window.scrollTo({ top, behavior: reduceMotion() ? 'auto' : 'smooth' });
               };
               if (isDrawerOpen) {
@@ -1313,25 +1356,6 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           if (target.closest('.zoom-overlay')) closeZoom();
         });
 
-        document.addEventListener('astro:before-swap', (e: Event) => {
-          closeZoom();
-          document.body.style.overflow = '';
-          const asideTrack = document.querySelector<HTMLElement>('.blog-aside-track');
-          if (asideTrack) asideTrack.style.transform = '';
-          const swapEvent = e as unknown as { newDocument: Document };
-          if (swapEvent.newDocument) {
-            const curTheme = getSavedTheme();
-            swapEvent.newDocument.documentElement.dataset.theme = curTheme;
-            swapEvent.newDocument.documentElement.style.colorScheme = isDarkMode(curTheme) ? 'dark' : 'light';
-            const curFont = rootEl.dataset.readingFont || localStorage.getItem('reading-font') || 'sans';
-            swapEvent.newDocument.documentElement.dataset.readingFont = curFont;
-          }
-        });
-
-        document.addEventListener('astro:after-swap', () => {
-          applyTheme(getSavedTheme(), false);
-          syncFontState();
-        });
       }
     </script>
   </body>

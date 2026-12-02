@@ -28,7 +28,6 @@ const fullAvatarUrl = `${currentOrigin}${AUTHOR.avatar}`;
               href={friend.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`访问 ${friend.name}`}
             >
               <span
                 class="friend-avatar"
@@ -46,6 +45,7 @@ const fullAvatarUrl = `${currentOrigin}${AUTHOR.avatar}`;
                 <small>{friend.description}</small>
               </span>
               <Icon name="arrow-up-right" class="friend-arrow" />
+              <span class="sr-only">（在新窗口打开）</span>
             </a>
           ))}
         </div>
