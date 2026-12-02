@@ -36,46 +36,66 @@ const tocHeadings = headings.filter(
 <SiteLayout title={title} description={description} image={heroImage} isPost={true}>
   <article class="post-article">
     <div class="post-top-bar">
-      <button class="post-sidebar-btn" type="button" data-menu-toggle aria-label="打开导航侧边栏" title="展开侧边栏">
+      <button class="ptb-btn ptb-btn--menu" type="button" data-menu-toggle aria-label="打开导航菜单" title="导航菜单">
         <Icon name="sidebar" />
-        <span class="btn-text">菜单</span>
       </button>
+
       <nav class="post-breadcrumb" aria-label="面包屑导航">
-        <a href="/" class="crumb-link">首页</a>
-        <span class="crumb-sep">/</span>
-        <a href="/blog" class="crumb-link">文章</a>
+        <a href="/" class="crumb-link crumb-home" aria-label="首页" title="首页"><Icon name="home" /></a>
+        <Icon name="chevron-right" class="crumb-sep crumb-sep--1" />
+        <a href="/blog" class="crumb-link crumb-blog" title="全部文章">文章</a>
         {
           category && (
             <>
-              <span class="crumb-sep">/</span>
-              <a href={`/blog?category=${encodeURIComponent(category)}`} class="crumb-link crumb-category">
+              <Icon name="chevron-right" class="crumb-sep crumb-sep--2" />
+              <a href={`/blog?category=${encodeURIComponent(category)}`} class="crumb-link crumb-category" title={`分类：${category}`}>
                 {category}
               </a>
             </>
           )
         }
       </nav>
+
       <div class="post-top-actions">
         <button
-          class="post-font-btn"
+          class="ptb-btn"
+          type="button"
+          data-theme-cycle
+          data-theme-current="auto"
+          aria-label="切换主题"
+          title="切换主题：跟随系统 / 浅色 / 深色"
+        >
+          <Icon name="monitor" class="theme-icon theme-icon--auto" />
+          <Icon name="sun" class="theme-icon theme-icon--light" />
+          <Icon name="moon" class="theme-icon theme-icon--dark" />
+        </button>
+
+        <button
+          class="ptb-btn"
           type="button"
           data-font-toggle
-          aria-label="切换排版风格：现代 / 书页"
-          title="切换排版：现代（黑体） / 书页（衬线）"
+          aria-label="切换阅读排版"
+          title="切换阅读排版：现代 / 书页"
         >
           <Icon name="font" />
-          <span class="btn-text" data-font-label>现代</span>
+        </button>
+
+        <button class="ptb-btn" type="button" data-copy-link aria-label="复制本文链接" title="复制本文链接">
+          <Icon name="link" />
         </button>
 
         {
           tocHeadings.length > 0 && (
-            <button class="post-aside-btn hide-above-tablet" type="button" data-aside-toggle aria-label="打开文章目录" title="展开文章目录">
+            <button class="ptb-btn hide-above-tablet" type="button" data-aside-toggle aria-label="打开文章目录" title="文章目录">
               <Icon name="toc" />
-              <span class="btn-text">目录</span>
             </button>
           )
         }
       </div>
+
+      <span class="ptb-progress" aria-hidden="true">
+        <span class="ptb-progress-fill" data-top-progress></span>
+      </span>
     </div>
 
     {
@@ -95,7 +115,8 @@ const tocHeadings = headings.filter(
             <div class="post-tags" aria-label="文章标签">
               {tags.map((tag) => (
                 <a class="post-tag" href={`/tags/${encodeURIComponent(tag)}/`}>
-                  #{tag}
+                  <Icon name="tag" class="post-tag-icon" />
+                  <span>{tag}</span>
                 </a>
               ))}
             </div>
@@ -103,52 +124,55 @@ const tocHeadings = headings.filter(
         }
 
         <div class="post-meta">
-          <span class="meta-item meta-date">
+          <span class="meta-item meta-date" title="发布日期">
+            <Icon name="calendar" />
             <FormattedDate date={pubDate} />
           </span>
           {
             updatedDate && updatedDate.valueOf() !== pubDate.valueOf() && (
-              <span class="meta-item meta-updated">
-                （更新于 <FormattedDate date={updatedDate} />）
+              <span class="meta-item meta-updated" title="最近更新">
+                <Icon name="pencil" />
+                <span class="sr-only">更新于 </span>
+                <FormattedDate date={updatedDate} />
               </span>
             )
           }
           {
             category && (
-              <>
-                <span class="meta-sep" aria-hidden="true">·</span>
-                <a class="meta-item meta-category" href={`/blog?category=${encodeURIComponent(category)}`}>
-                  {category}
-                </a>
-              </>
+              <a class="meta-item meta-category" href={`/blog?category=${encodeURIComponent(category)}`} title={`分类：${category}`}>
+                <Icon name="folder" />
+                {category}
+              </a>
             )
           }
           {
             typeof wordCount === 'number' && wordCount > 0 && (
-              <>
-                <span class="meta-sep" aria-hidden="true">·</span>
-                <span class="meta-item meta-words">{wordCount.toLocaleString()} 字</span>
-              </>
+              <span class="meta-item meta-words" title="全文字数">
+                <Icon name="text" />
+                {wordCount.toLocaleString()} 字
+              </span>
             )
           }
           {
             typeof readingMinutes === 'number' && readingMinutes > 0 && (
-              <>
-                <span class="meta-sep" aria-hidden="true">·</span>
-                <span class="meta-item meta-reading">约 {readingMinutes} 分钟</span>
-              </>
+              <span class="meta-item meta-reading" title="预计阅读时长">
+                <Icon name="clock" />
+                {readingMinutes} 分钟
+              </span>
             )
           }
           {
             WALINE_CONFIG.serverURL && (
               <>
-                <span class="meta-sep" aria-hidden="true">·</span>
-                <span class="meta-item meta-views">
-                  <span class="waline-pageview-count" data-path={Astro.url.pathname} /> 阅读
+                <span class="meta-item meta-views" title="阅读量">
+                  <Icon name="eye" />
+                  <span class="waline-pageview-count" data-path={Astro.url.pathname} />
+                  <span class="sr-only">次阅读</span>
                 </span>
-                <span class="meta-sep" aria-hidden="true">·</span>
-                <span class="meta-item meta-comments">
-                  <span class="waline-comment-count" data-path={Astro.url.pathname} /> 评论
+                <span class="meta-item meta-comments" title="评论数">
+                  <Icon name="comment" />
+                  <span class="waline-comment-count" data-path={Astro.url.pathname} />
+                  <span class="sr-only">条评论</span>
                 </span>
               </>
             )
