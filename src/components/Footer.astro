@@ -1,5 +1,5 @@
 ---
-import { AUTHOR, ESTABLISHED_YEAR, SITE_TITLE } from '../consts';
+import { AUTHOR, ESTABLISHED_YEAR, SITE_TITLE, THEME_REPO } from '../consts';
 import Icon from './Icon.astro';
 
 const currentYear = new Date().getFullYear();
@@ -18,7 +18,7 @@ const copyrightOwner = AUTHOR.name === SITE_TITLE ? AUTHOR.name : `${AUTHOR.name
         </a>
       </span>
       <span class="footer-sep">·</span>
-      <a href="https://github.com/z2004y/blog-v3" target="_blank" rel="noopener noreferrer" class="footer-icon-link" title="主题源码 (GitHub)" aria-label="主题源码">
+      <a href={THEME_REPO} target="_blank" rel="noopener noreferrer" class="footer-icon-link" title="主题源码 (GitHub)" aria-label="主题源码">
         <Icon name="theme" />
       </a>
     </div>

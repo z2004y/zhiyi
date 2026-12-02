@@ -9,11 +9,17 @@ export const AUTHOR = {
   avatar: '/avatar.jpg',
   bio: '知行合一，专注前端开发与界面美学。保持好奇，探求事物本质。',
   location: '中国',
-  email: 'hello@example.com',
-  github: 'https://github.com',
+  email: '721683736@qq.com',
+  github: 'https://github.com/z2004y',
   wechat: '#wechat',
-  linuxdo: 'https://linux.do',
+  linuxdo: 'https://linux.do/u/z2004y',
 } as const;
+
+/** 主题源码仓库 */
+export const THEME_REPO = 'https://github.com/z2004y/zhiyi';
+
+/** 微信号（点击#wechat 链接时复制） */
+export const WECHAT_ID = 'easygo_an';
 
 export const ESTABLISHED_YEAR = 2026;
 

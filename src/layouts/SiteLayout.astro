@@ -1,7 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
-import { categoryColor, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { categoryColor, SITE_DESCRIPTION, SITE_TITLE, WECHAT_ID } from '../consts';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
@@ -21,6 +21,7 @@ const {
   isPost = false,
 } = Astro.props;
 const hasAside = Astro.slots.has('aside');
+const wechatId = WECHAT_ID;
 
 const allPostsForSearch = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -46,6 +47,9 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
     <!-- 顶部页面加载滚动条 -->
     <div class="top-loading-bar" id="top-loading-bar" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <!-- 站内交互用的站点数据（避免在客户端脚本里硬编码） -->
+    <div hidden data-site-config data-wechat-id={wechatId} />
 
     <div class="toast-stack" data-toast-stack aria-live="polite" aria-atomic="false"></div>
 
@@ -1160,11 +1164,13 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           const wechatLink = target.closest<HTMLAnchorElement>('a[href="#wechat"]');
           if (wechatLink) {
             event.preventDefault();
+            const wechatId =
+              document.querySelector<HTMLElement>('[data-site-config]')?.dataset.wechatId || '';
             try {
-              await navigator.clipboard.writeText('zhiyi');
+              await navigator.clipboard.writeText(wechatId);
               document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: '微信号已复制到剪贴板' } }));
             } catch {
-              document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: '微信：zhiyi' } }));
+              document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: `微信：${wechatId}` } }));
             }
             return;
           }
