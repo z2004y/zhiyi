@@ -73,17 +73,17 @@ const {
         }
         {
           typeof wordCount === 'number' && wordCount > 0 && (
-            <span class="meta-item meta-words" title="全文字数">
+            <span class="meta-item meta-words" title={`全文字数：${wordCount.toLocaleString()} 字符`}>
               <Icon name="text" />
-              {wordCount.toLocaleString()} 字
+              {wordCount.toLocaleString()}C
             </span>
           )
         }
         {
           typeof readingMinutes === 'number' && readingMinutes > 0 && (
-            <span class="meta-item meta-reading" title="预计阅读时长">
+            <span class="meta-item meta-reading" title={`预计阅读时长：${readingMinutes} 分钟`}>
               <Icon name="clock" />
-              {readingMinutes} 分钟
+              {readingMinutes}M
             </span>
           )
         }

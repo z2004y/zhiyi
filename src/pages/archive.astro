@@ -17,6 +17,11 @@ const dateFormat = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-
 ---
 
 <SiteLayout title="归档" description="按年份浏览所有文章。">
+  <div class="section-heading">
+    <h1 class="section-title">归档</h1>
+    <span class="section-meta">共 {posts.length} 篇</span>
+  </div>
+
   {
     [...groups.entries()].map(([year, yearPosts]) => (
       <section class="archive-year">

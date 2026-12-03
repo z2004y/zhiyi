@@ -268,10 +268,19 @@ h6 {
 
 .blog-shell {
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  /*
+   * 高度策略：用 min-height 撑满视口，行高一律 auto（按内容算）。
+   * 用 1fr 会把第 1 行拉到整页高度（侧栏 sticky 又是 100dvh），
+   * 页脚就被顶到视口下方，短页面反而要让一屏才能看到页脚。
+   * 现在内容短时页脚紧跟在 #main-content 后面，剩余的空白留在页脚下方。
+   */
+  min-height: 100dvh;
+  grid-template-rows: auto auto;
   width: 100%;
   max-width: var(--content-max);
   padding-inline: var(--shell-pad);
   align-items: start;
+  align-content: start;
   column-gap: clamp(1rem,2vw,1.75rem);
   margin-inline: auto;
   display: grid;
@@ -410,7 +419,6 @@ h6 {
 .blog-shell.is-post-page .blog-footer {
   grid-area: 2/1/auto/-1;
 }
-
 #main-content {
   min-width: 0;
   padding-top: var(--layout-top-pad);
@@ -422,18 +430,25 @@ h6 {
   grid-area: 2/2/auto/-1;
   min-width: 0;
   color: var(--c-text-2);
-  margin-top: 2rem;
-  padding-block: 2rem 2.5rem;
+  /* 顶部空隙全部去掉：页脚上方本身已有 #main-content 的 padding-bottom 留白 */
+  margin-top: 0;
+  padding-block: 0 2rem;
   font-size: .86rem;
 }
 
 #blog-sidebar {
-  height: 100dvh;
+  /*
+   * 不要写 height: 100dvh。
+   * 它会把 grid 第 1 行撑到整屏高，页脚就被顶到视口下方。
+   * sticky 只需要 max-height + 自身滚动，高度跟随行内容即可。
+   */
+  max-height: 100dvh;
+  align-self: start;
   padding: var(--layout-top-pad) .75rem clamp(1rem, 2vw, 1.5rem);
   scrollbar-width: thin;
   scrollbar-color: var(--c-border) transparent;
   flex-direction: column;
-  grid-area: 1/1/span 3;
+  grid-area: 1/1;
   display: flex;
   position: sticky;
   top: 0;
@@ -1122,6 +1137,14 @@ h6 {
   flex-wrap: nowrap;
 }
 
+/*
+ * 作为内容区第一个元素时去掉上边距：
+ * #main-content 已有 padding-top，再加 margin 会让标题比侧栏品牌低 20px。
+ */
+#main-content > .section-heading:first-child {
+  margin-top: 0;
+}
+
 .section-heading > * {
   min-width: 0;
 }
@@ -1154,7 +1177,7 @@ h6 {
 }
 
 .tag-title-bar h1 {
-  color: var(--c-primary-strong);
+  color: var(--c-text);
   font-size: clamp(1.5rem,3.5vw,2rem);
 }
 
@@ -1206,7 +1229,7 @@ h6 {
   border-radius: 4px;
   background: transparent;
   color: var(--c-text-3);
-  font-size: .9375rem;
+  font-size: 1rem;
   font-weight: 400;
   line-height: 1.5;
   transition: color var(--motion-fast), background var(--motion-fast);
@@ -1515,6 +1538,31 @@ a.tag:hover {
   min-height: 2.1rem;
   padding: 0;
   color: var(--c-text-3);
+}
+
+/* 「更新」排序按钮：图标 + 无障碍文本，不要文字标签 */
+.chip-sort-updated {
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 0;
+  width: 2.1rem;
+  min-height: 2.1rem;
+  padding: 0;
+  color: var(--c-text-3);
+}
+
+.chip-sort-updated .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* 选中态：用主色强调，配合下划线重置为无（图标按钮不放 underline） */
+.chip-sort-updated[aria-pressed=true] {
+  color: var(--c-primary);
+}
+
+.chip-sort-updated[aria-pressed=true]:after {
+  content: none;
 }
 
 .chip-icon .icon {
@@ -4726,6 +4774,56 @@ html:not([data-theme=dark]) {
     font-size: .68rem;
   }
 }
+
+/*
+ * 文章头部的 meta 行：手机端必须成一行。
+ *
+ * 5 项（日期 / 更新 / 分类 / 字数 / 阅读）在窄屏放不下，
+ * 靠收紧 gap 与图标尺寸压进一行（字数缩为 C、阅读缩为 M）。
+ */
+@media (width<=640px) {
+  .title .post-meta {
+    flex-wrap: nowrap;
+    gap: .3rem .5rem;
+  }
+
+  .title .post-meta .meta-item {
+    gap: .24rem;
+  }
+
+  .title .post-meta .meta-item .icon {
+    width: .82rem;
+    height: .82rem;
+  }
+}
+
+@media (width<=400px) {
+  .title .post-meta {
+    gap: .3rem .4rem;
+    font-size: .74rem;
+  }
+
+  .title .post-meta .meta-item {
+    gap: .2rem;
+  }
+
+  .title .post-meta .meta-item .icon {
+    width: .76rem;
+    height: .76rem;
+  }
+}
+
+/*
+ * 320px 真的塞不下 5 项（实测需 322px，可用 288px）。
+ * 此时去掉「更新日期」—— 它与发布日期同为 2026/11/19 这种格式，
+ * 而且更新时也可以从日期本身看出，是 5 项里信息量最低的一个。
+ */
+@media (width<=359px) {
+  .title .post-meta .meta-updated {
+    display: none;
+  }
+}
+
 
 @media (width<=520px) {
   .hero {

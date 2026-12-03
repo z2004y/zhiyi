@@ -191,7 +191,7 @@ avatar: https://your-domain.com/avatar.jpg
 descr: 你的博客一句话简介`}</code></pre>
             <button type="button" class="btn-copy-template" data-copy-template aria-label="一键复制申请模板">
               <Icon name="copy" />
-              <span>复制申请模板</span>
+              <span>复制</span>
             </button>
           </div>
         </div>
@@ -262,7 +262,7 @@ descr: 你的博客一句话简介`}</code></pre>
         templateBtn.classList.add('is-copied');
         document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: '申请模板已复制到剪贴板' } }));
         setTimeout(() => {
-          if (label) label.textContent = '复制申请模板';
+          if (label) label.textContent = '复制';
           templateBtn.classList.remove('is-copied');
         }, 1800);
       } catch {

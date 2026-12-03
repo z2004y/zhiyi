@@ -12,6 +12,11 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeComp
 ---
 
 <SiteLayout title="标签" description="按标签浏览所有文章。">
+  <div class="section-heading">
+    <h1 class="section-title">标签</h1>
+    <span class="section-meta">共 {tags.length} 个</span>
+  </div>
+
   <div class="tag-cloud">
     {
       tags.map(([tag, count]) => (

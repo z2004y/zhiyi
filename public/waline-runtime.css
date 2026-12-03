@@ -212,44 +212,6 @@
     margin-bottom: 0 !important;
   }
 
-/* Waline 只在登录后渲染 .wl-login-info，未登录时用 JS 注入的头像预览
-     头像随邮箱变化（md5 → gravatar），见 setupAvatarPreview */
-  .wl-avatar-preview {
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    margin-top: 16px;
-    border-radius: 50%;
-    border: 1px solid var(--c-border-soft);
-    background-color: var(--c-bg-2);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239196a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 18px;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-
-.wl-avatar-preview img {
-    display: none;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-.wl-avatar-preview.has-avatar {
-    background-image: none;
-  }
-
-.wl-avatar-preview.has-avatar img {
-    display: block;
-  }
-
-/* 已登录：用 Waline 自己的头像，隐藏预览 */
-  .wl-comment:has(.wl-login-info) .wl-avatar-preview {
-    display: none;
-  }
-
 /* 已登录：正常显示真实头像，并统一尺寸 */
   .wl-login-info {
     flex: 0 0 40px !important;
