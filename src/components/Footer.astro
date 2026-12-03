@@ -57,13 +57,32 @@ const copyrightOwner = AUTHOR.name === SITE_TITLE ? AUTHOR.name : `${AUTHOR.name
     }
   }
 
+  /*
+   * 首屏不拉一言：页脚在最底部，没人一上来就看得到。
+   * 之前 DOMContentLoaded 就 fetch，白白占一个首屏请求，还把 TBT 拉到 270ms。
+   * 改成页脚进入视口附近（或用户滚过一次）再请求。
+   */
   function initHitokoto() {
     const wrap = document.querySelector<HTMLElement>('[data-hitokoto]');
-    if (!wrap) return;
-    if (wrap.dataset.hitokotoLoaded !== '1') {
-      wrap.dataset.hitokotoLoaded = '1';
-      updateHitokoto(wrap);
+    if (!wrap || wrap.dataset.hitokotoLoaded === '1') return;
+    wrap.dataset.hitokotoLoaded = '1';
+
+    const load = () => void updateHitokoto(wrap);
+
+    if (!('IntersectionObserver' in window)) {
+      window.setTimeout(load, 2500);
+      return;
     }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        load();
+      },
+      { rootMargin: '300px 0px' },
+    );
+    io.observe(wrap);
   }
 
   // 全局事件委托：确保客户端无刷新跳转或 DOM 重建后点击换词依然 100% 生效
@@ -75,7 +94,6 @@ const copyrightOwner = AUTHOR.name === SITE_TITLE ? AUTHOR.name : `${AUTHOR.name
     }
   });
 
-  document.addEventListener('astro:page-load', initHitokoto);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initHitokoto);
   } else {

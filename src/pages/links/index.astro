@@ -271,7 +271,6 @@ descr: 你的博客一句话简介`}</code></pre>
     });
   }
 
-  document.addEventListener('astro:page-load', initExchangeTabs);
   if (document.readyState !== 'loading') initExchangeTabs();
   else document.addEventListener('DOMContentLoaded', initExchangeTabs, { once: true });
 </script>

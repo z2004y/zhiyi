@@ -69,7 +69,6 @@ const { posts } = Astro.props;
     });
   }
 
-  document.addEventListener('astro:page-load', initCarousel);
   if (document.readyState !== 'loading') initCarousel();
   else document.addEventListener('DOMContentLoaded', initCarousel, { once: true });
 </script>
