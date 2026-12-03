@@ -9,5 +9,10 @@ const posts = (await getCollection('blog')).sort(
 ---
 
 <SiteLayout title="文章" description="按分类浏览所有文章，支持按发布时间或更新时间排序。">
+  <div class="section-heading">
+    <h1 class="section-title">文章</h1>
+    <span class="section-meta">共 {posts.length} 篇</span>
+  </div>
+
   <PostList posts={posts} />
 </SiteLayout>

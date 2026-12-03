@@ -270,8 +270,17 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
       }
 
       function applyTheme(theme: Theme, persist = true) {
-        rootEl.dataset.theme = theme;
-        rootEl.style.colorScheme = isDarkMode(theme) ? 'dark' : 'light';
+        /*
+         * 值没变就不写：
+         * <html> 上的 data-theme / color-scheme 一变，浏览器会重算整份文档的样式。
+         * 首屏的 <head> 内联脚本已经设好，这里再写一次就是白白触发一次全页样式重算
+         * （实测这是加载时 200ms+ 长任务的主要来源）。
+         */
+        if (rootEl.dataset.theme !== theme) rootEl.dataset.theme = theme;
+
+        const colorScheme = isDarkMode(theme) ? 'dark' : 'light';
+        if (rootEl.style.colorScheme !== colorScheme) rootEl.style.colorScheme = colorScheme;
+
         updateThemeMeta(theme);
         syncThemeUI(theme);
 

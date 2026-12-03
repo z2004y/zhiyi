@@ -898,11 +898,6 @@ h6 {
   cursor: pointer;
 }
 
-.widget-action-btn .icon {
-  width: .95rem;
-  height: .95rem;
-}
-
 .widget-action-btn:hover {
   color: var(--c-primary);
   background: var(--c-primary-soft);
@@ -1556,17 +1551,11 @@ a.tag:hover {
   color: var(--c-primary-strong);
 }
 
-.chip-icon {
-  justify-content: center;
-  flex: 0 0 auto;
-  gap: 0;
-  width: 2.1rem;
-  min-height: 2.1rem;
-  padding: 0;
-  color: var(--c-text-3);
-}
-
-/* 「发布」/「更新」排序按钮：纯图标，不要文字标签 */
+/*
+ * 纯图标 chip 按钮（排序方向 / 发布 / 更新）。
+ * 三者外形完全一致，共用这一组声明。
+ */
+.chip-icon,
 .chip-sort-updated {
   justify-content: center;
   flex: 0 0 auto;
@@ -1577,28 +1566,27 @@ a.tag:hover {
   color: var(--c-text-3);
 }
 
+.chip-icon .icon,
 .chip-sort-updated .icon {
   width: 1.05rem;
   height: 1.05rem;
 }
 
-/* 选中态：用主色强调，配合下划线重置为无（图标按钮不放 underline） */
+.chip-icon .icon {
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.chip-icon.is-ascending .icon {
+  transform: scaleY(-1);
+}
+
+/* 选中态用主色；图标按钮不需要下划线 */
 .chip-sort-updated[aria-pressed=true] {
   color: var(--c-primary);
 }
 
 .chip-sort-updated[aria-pressed=true]:after {
   content: none;
-}
-
-.chip-icon .icon {
-  width: 1.05rem;
-  height: 1.05rem;
-  transition: transform var(--motion-fast) var(--ease-out);
-}
-
-.chip-icon.is-ascending .icon {
-  transform: scaleY(-1);
 }
 
 .tag-cloud {
@@ -3617,12 +3605,6 @@ html[data-reading-font=serif] .prose p {
   background: var(--c-primary-soft);
 }
 
-.btn-copy-field.is-copied {
-  border-color: var(--c-primary);
-  background: var(--c-primary-soft);
-  color: var(--c-primary-strong);
-}
-
 .rules-list {
   gap: .85rem;
   margin-bottom: 1.25rem;
@@ -3713,6 +3695,7 @@ html[data-reading-font=serif] .prose p {
   right: .85rem;
 }
 
+.widget-action-btn .icon,
 .btn-copy-template .icon {
   width: .95rem;
   height: .95rem;
@@ -3724,6 +3707,7 @@ html[data-reading-font=serif] .prose p {
   background: var(--c-primary-soft);
 }
 
+.btn-copy-field.is-copied,
 .btn-copy-template.is-copied {
   border-color: var(--c-primary);
   background: var(--c-primary-soft);
@@ -3802,15 +3786,43 @@ html[data-reading-font=serif] .prose p {
   transition: color var(--motion-fast), opacity var(--motion-fast);
   user-select: none;
   /*
-   * 预留两行高度：一言文本是异步拉的，从占位短句换成完整句子时
-   * 行数会变（手机端尤其明显），页脚高度一跳就会带动整个底部位移（CLS）。
+   * 固定高度：一言是异步拉的，从占位短句换成完整句子时行数会变，
+   * 页脚高 105px→139px、顶边被推高 35px，直接计入 CLS（实测 0.046）。
+   * 固定高度 + 行数截断后，页脚高度从首帧起就恒定。
    */
-  min-height: 3rem;
+  height: 1.75rem;
+  overflow: hidden;
 }
 
-@media (width>=769px) {
+.hitokoto-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (width<=768px) {
+  /*
+   * 手机端：一言从 flex 流里拿出来，绝对定位到底部，
+   * 页脚高度完全由 padding-bottom 的固定预留决定。
+   * 这样无论一言是占位句、2 行还是 3 行，页脚高度都不变 ——
+   * 否则贴底的页脚会被顶高 34px，直接变成 CLS 0.048。
+   */
+  .footer-bottom {
+    position: relative;
+    padding-bottom: 3.4rem;
+  }
+
   .hitokoto-wrap {
-    min-height: 1.7rem;
+    height: 3.4rem;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .hitokoto-text {
+    -webkit-line-clamp: 2;
   }
 }
 
@@ -4535,9 +4547,11 @@ html:not([data-theme=dark]) {
   }
 
   /*
-   * 这一区间侧栏是 fixed 抽屉，不参与网格，只用单列内容。
+   * ≤1023px：侧栏是 fixed 抽屉，不参与网格，内容区单列。
    * 保持 grid（不用 flex）：grid 的 1fr 行能把 min-height 的剩余高度
    * 分给页脚所在行，flex-grow 在「height:auto + min-height」下拿不到。
+   * 这里的选择器必须覆盖到所有 .blog-shell 变体，否则 .has-aside
+   * 的 236px 空列会回来（侧栏已经是抽屉，不需要占列）。
    */
   .blog-shell,
   .blog-shell.has-aside,
@@ -4558,28 +4572,6 @@ html:not([data-theme=dark]) {
     grid-area: 2/1;
     align-self: end;
     width: 100%;
-  }
-
-  .blog-shell.has-aside {
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  }
-
-  .blog-shell.is-post-page,
-  .blog-shell.is-post-page.has-aside {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /*
-   * 单列覆盖：必须写在上面两条列定义之后，
-   * 否则 .has-aside 的 236px 空列会回来（侧栏已经是 fixed 抽屉）。
-   */
-  .blog-shell,
-  .blog-shell.has-aside,
-  .blog-shell.is-post-page,
-  .blog-shell.is-post-page.has-aside,
-  .blog-shell.is-post-page.is-sidebar-docked,
-  .blog-shell.is-post-page.is-sidebar-docked.has-aside {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   /* 抽屉壳：.blog-aside-track 只是定位容器，完全透明，不参与视觉 */

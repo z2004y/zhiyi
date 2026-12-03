@@ -14,6 +14,11 @@ const fullAvatarUrl = `${currentOrigin}${AUTHOR.avatar}`;
 ---
 
 <SiteLayout title="友链" description="一些值得常去的小站与资源，也欢迎交换友链。">
+  <div class="section-heading">
+    <h1 class="section-title">友链</h1>
+    <span class="section-meta">共 {FRIEND_LINKS.length} 个</span>
+  </div>
+
   {
     [...groups.entries()].map(([group, friends]) => (
       <section class="friend-section">
