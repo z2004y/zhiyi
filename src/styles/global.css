@@ -1682,17 +1682,18 @@ a.tag:hover {
  */
 .featured-nav {
   z-index: 2;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--c-border);
   border-radius: 50%;
   background: var(--c-card);
   color: var(--c-text-2);
   cursor: pointer;
-  transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), opacity var(--motion-fast);
+  transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), opacity var(--motion-fast), transform var(--motion-fast);
   justify-content: center;
   align-items: center;
   padding: 0;
+  box-shadow: var(--shadow-1);
   display: none;
   position: absolute;
   top: 50%;
@@ -1700,26 +1701,29 @@ a.tag:hover {
 }
 
 .featured-nav .icon {
-  width: 1rem;
-  height: 1rem;
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 .featured-nav--prev {
-  left: -.35rem;
+  left: -.75rem;
 }
 
 .featured-nav--next {
-  right: -.35rem;
+  right: -.75rem;
 }
 
 .featured-nav:hover:not(:disabled) {
   border-color: var(--c-primary);
+  background: var(--c-bg-1);
   color: var(--c-primary);
+  transform: translateY(-50%) scale(1.06);
 }
 
 .featured-nav:disabled {
   cursor: default;
   opacity: .3;
+  box-shadow: none;
 }
 
 @media (width>=769px) {
