@@ -1205,13 +1205,14 @@ h6 {
   font-size: clamp(1.5rem,3.5vw,2rem);
 }
 
+/* 与标签页的 .section-meta（「共 22 个」）保持完全一致 */
 .tag-title-meta {
-  color: var(--c-text);
-  font-size: .85rem;
+  color: var(--c-text-3);
+  font-size: .84rem;
 }
 
 .tag-title-meta a {
-  color: var(--c-text);
+  color: var(--c-text-3);
   text-decoration: none;
 }
 
