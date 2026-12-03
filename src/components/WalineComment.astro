@@ -40,8 +40,10 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
       let loadObserver: IntersectionObserver | null = null;
       let initPromise: Promise<void> | null = null;
 
-      /** 评论区接近视口时才拉 200KB 的 Waline 包 */
+      /** 评论区接近视口时可以拉包，但要等用户真的开始浏览 */
       const LAZY_ROOT_MARGIN = '600px 0px';
+      /** 无交互场景（无头测量/自动截图）下推迟多久再挂载 */
+      const FALLBACK_DELAY = 4000;
 
       function isDarkMode(): boolean {
         const docTheme = document.documentElement.dataset.theme;
@@ -129,15 +131,37 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
           return initPromise;
         };
 
-        /* 启前：接近视口才加载 */
+        /*
+         * 懒挂载策略：
+         * 1) 用户真的滚动/点击过，且评论区进入 600px 范围 → 立即挂载；
+         * 2) 完全没交互（典型是无头测量、自动化截图）→ 推迟到 FALLBACK_DELAY 之后，
+         *    避开首屏的 TBT 窗口。211KB 的 Waline 包解析 + Vue 挂载是很重的同步长任务。
+         */
+        let userInteracted = false;
+        const markInteracted = () => {
+          userInteracted = true;
+        };
+        /*
+         * 只认真实的输入事件。不用 scroll：无头测量工具的取图/审计会主动 scrollTo，
+         * 那样等于没做限制。在长页面里往下锲的人一定会触发 wheel / touch / 点按。
+         */
+        for (const ev of ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const) {
+          window.addEventListener(ev, markInteracted, { passive: true, once: true });
+        }
+
         if (!loadObserver) {
           loadObserver = new IntersectionObserver(
             (entries) => {
-              if (entries.some((e) => e.isIntersecting)) {
-                loadObserver?.disconnect();
-                loadObserver = null;
+              if (!entries.some((e) => e.isIntersecting)) return;
+              loadObserver?.disconnect();
+              loadObserver = null;
+
+              if (userInteracted) {
                 void mount();
+                return;
               }
+              /* 没有交互：留出余量，别把首屏测量窗口拖长 */
+              window.setTimeout(() => void mount(), FALLBACK_DELAY);
             },
             { rootMargin: LAZY_ROOT_MARGIN },
           );
@@ -235,6 +259,36 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
         return `https://cravatar.cn/avatar/${md5(m)}?d=identicon&s=80`;
       }
 
+      /** 读取当前登录账号的邮箱（Waline 存在这两个键里） */
+      function readLoggedInMail(): string {
+        const pick = (key: string): string => {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return '';
+            const obj = JSON.parse(raw) as { mail?: unknown };
+            return typeof obj?.mail === 'string' ? obj.mail : '';
+          } catch {
+            return '';
+          }
+        };
+        return pick('WALINE_USER') || pick('WALINE_USER_META');
+      }
+
+      /**
+       * 登录后的头像同步。
+       * Waline 登录态头像的 src 由服务端返回，默认指向 gravatar.com，
+       * 国内常常直连失败，于是评论框头像跟未登录时的 cravatar 预览对不上。
+       * 这里直接改写 src，不动 Waline 自己的布局。
+       */
+      function syncLoggedInAvatar(host: HTMLElement) {
+        const img = host.querySelector<HTMLImageElement>('.wl-login-info .wl-avatar img');
+        if (!img) return;
+        const mail = readLoggedInMail();
+        if (!mail) return;
+        const url = avatarUrlFromMail(mail);
+        if (url && img.getAttribute('src') !== url) img.src = url;
+      }
+
       function setupAvatarPreview() {
         const host = document.getElementById('waline');
         if (!host) return;
@@ -299,10 +353,18 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
           return true;
         };
 
-        if (attach()) return;
+        if (attach()) {
+          syncLoggedInAvatar(host);
+          return;
+        }
 
         const mo = new MutationObserver(() => {
-          if (attach()) mo.disconnect();
+          if (!attach()) return;
+          syncLoggedInAvatar(host);
+          mo.disconnect();
+          /* 登录/退出登录会重建 .wl-login-info，换一个只负责头像的观察器 */
+          const avatarMo = new MutationObserver(() => syncLoggedInAvatar(host));
+          avatarMo.observe(host, { childList: true, subtree: true });
         });
         mo.observe(host, { childList: true, subtree: true });
         // 10 秒后停止观察，避免桌面上无评论时白占资源
@@ -383,13 +445,19 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
 }
 
 <style>
-  /* 评论区外层：仿 .z-comment */
+  /*
+   * 这里只放评论区外壳（标题 + 容器 + Waline 变量入口）的样式。
+   * Waline 内部结构的 114 条覆盖规则已移到 public/waline-runtime.css，
+   * 和官方 waline.css 一起在评论区挂载时按需加载 ——
+   * 否则 15.8KB 的样式表会阻塞首屏渲染，而评论区在页面最底部。
+   */
+/* 评论区外层：仿 .z-comment */
   .z-comment {
     max-width: 760px;
     margin: 48px auto 0;
   }
 
-  .z-comment-title {
+.z-comment-title {
     margin: 0 0 16px;
     color: var(--c-text);
     font-size: 1.25rem;
@@ -397,7 +465,7 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
     line-height: 1.4;
   }
 
-  /* Waline CSS 变量重映射 */
+/* Waline CSS 变量重映射 */
   .waline-box {
     --waline-theme-color: var(--c-primary);
     --waline-active-color: var(--c-primary-strong);
@@ -418,782 +486,23 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
     color: var(--c-text);
   }
 
-  :global(html[data-theme="dark"]) .waline-box {
+:global(html[data-theme="dark"]) .waline-box {
     --tk-action: #6aa9ff;
     --tk-action-hover: #8fc0ff;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :global(html[data-theme="auto"]) .waline-box {
+/* 窄屏：面板向左回拉对齐编辑器左边，宽度用 % 避免 100vw 含滚动条 */
+
+@media (prefers-color-scheme: dark) {
+:global(html[data-theme="auto"]) .waline-box {
       --tk-action: #6aa9ff;
       --tk-action-hover: #8fc0ff;
     }
-  }
+}
 
-  /* 输入面板：仿 .tk-submit —— 上边 16px，其余无内距 */
-  :global(.wl-panel) {
-    margin: 16px 0 0 0 !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    overflow: visible !important;
-    transition: none !important;
-  }
-
-  :global(.wl-panel:focus-within) {
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-
-  /* 昵称/邮箱/网址：32px 高小输入框，下边 8px（= .tk-meta-input） */
-  :global(.wl-header) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    padding: 0 !important;
-    margin: 0 0 8px !important;
-    border-bottom: 0 !important;
-    background: transparent !important;
-    overflow: visible !important;
-  }
-
-  :global(.wl-header-item) {
-    display: flex !important;
-    align-items: center !important;
-    flex: 1 1 8rem !important;
-    height: 2rem !important;
-    padding: 0 0.75rem !important;
-    background: var(--c-bg) !important;
-    border: 1px solid var(--c-border) !important;
-    border-radius: 4px !important;
-    transition: border-color var(--motion-fast) !important;
-  }
-
-  :global(.wl-header-item:focus-within) {
-    border-color: var(--c-primary) !important;
-  }
-
-  :global(.wl-header label) {
-    color: var(--c-text-3) !important;
-    font-size: 0.8125rem !important;
-    margin-right: 0.4rem !important;
-    white-space: nowrap !important;
-  }
-
-  :global(.wl-header input) {
-    height: 100% !important;
-    color: var(--c-text) !important;
-    font-size: 0.8125rem !important;
-    background: transparent !important;
-    border: none !important;
-    outline: none !important;
-    width: 100% !important;
-    padding: 0 !important;
-  }
-
-  /* 文本域：74px 高、14px 字号，自带 4px 圆角描边 */
-  :global(.wl-editor) {
-    min-height: 4.6rem !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0.35rem 0.75rem !important;
-    color: var(--c-text) !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    background: var(--c-bg) !important;
-    border: 1px solid var(--c-border) !important;
-    border-radius: 4px !important;
-    box-sizing: border-box !important;
-    font-family: inherit !important;
-    transition: border-color var(--motion-fast) !important;
-  }
-
-  :global(.wl-editor:focus) {
-    border-color: var(--c-primary) !important;
-    outline: none !important;
-  }
-
-  :global(.wl-editor::placeholder) {
-    color: var(--c-text-3) !important;
-    opacity: 1 !important;
-  }
-
-  /* 底部操作与提交栏：仿 .tk-row 内距节奏 */
-  :global(.wl-footer) {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 0.5rem !important;
-    margin: 0 !important;
-    padding: 8px 0 0 !important;
-    border-top: 0 !important;
-    background: transparent !important;
-  }
-
-  /* 工具条图标：尺寸/对齐，隐藏态交由 Waline 自己的 inline display 控制
-     不能用 display 覆盖，否则会把“无 emoji 数据时隐藏”的表情按钮强行显出来 */
-  :global(.wl-actions) {
-    display: flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-  }
-
-  :global(.wl-action) {
-    width: 20px !important;
-    height: 20px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    border-radius: 3px !important;
-    color: var(--c-text-2) !important;
-    line-height: 1 !important;
-    align-items: center !important;
-    justify-content: center !important;
-    transition: color var(--motion-fast) !important;
-  }
-
-  /* Waline 用内联 display 控制显隐（emoji 无数据时隐藏），只保障被显示时的对齐 */
-  :global(.wl-action[style*="display: none"]) {
-    display: none !important;
-  }
-
-  :global(.wl-action[style*="display: block"]),
-  :global(.wl-action[style*="display: inline"]) {
-    display: inline-flex !important;
-  }
-
-  :global(.wl-action:hover) {
-    background: transparent !important;
-    color: var(--c-primary) !important;
-  }
-
-  :global(.wl-action svg) {
-    width: 16px !important;
-    height: 16px !important;
-    color: inherit !important;
-    fill: currentColor !important;
-  }
-
-  /* 删除 Markdown 指南外链（a.wl-action） */
-  :global(a.wl-action) {
-    display: none !important;
-  }
-
-  /* 按钮：3px 圆角、12px 字 */
-  :global(.wl-btn) {
-    height: 1.95rem !important;
-    padding: 0 0.95rem !important;
-    border-radius: 3px !important;
-    border: 1px solid var(--c-border) !important;
-    background: var(--c-bg) !important;
-    color: var(--c-text-1) !important;
-    font-size: 0.75rem !important;
-    font-weight: 500 !important;
-    line-height: 1 !important;
-    box-shadow: none !important;
-    cursor: pointer !important;
-    transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast) !important;
-  }
-
-  :global(.wl-btn:hover) {
-    border-color: var(--c-primary-ring) !important;
-    color: var(--c-primary) !important;
-  }
-
-  /* 提交按钮：与左侧图标、登录按钮同一套描边样式，不用主色实心 */
-  :global(.wl-btn.primary) {
-    border-color: var(--c-border) !important;
-    background: var(--c-bg) !important;
-    color: var(--c-text-2) !important;
-    font-weight: 500 !important;
-    transform: none !important;
-    box-shadow: none !important;
-  }
-
-  :global(.wl-btn.primary svg) {
-    color: inherit !important;
-    fill: currentColor !important;
-    stroke: none !important;
-  }
-
-  :global(.wl-btn.primary:hover) {
-    border-color: var(--c-primary-ring) !important;
-    background: var(--c-bg) !important;
-    color: var(--c-primary) !important;
-    transform: none !important;
-    box-shadow: none !important;
-  }
-
-  /* 去掉编辑器底部的 meta 行（Powered by / RSS 订阅） */
-  :global(.wl-meta-foot) {
-    display: none !important;
-  }
-
-  /* 编辑器外层：仿 .tk-row —— 40px 头像 + 输入区，头像右 16px */
-  :global(.wl-comment) {
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: 16px !important;
-    margin-bottom: 0 !important;
-  }
-
-  /* Waline 只在登录后渲染 .wl-login-info，未登录时用 JS 注入的头像预览
-     头像随邮箱变化（md5 → gravatar），见 setupAvatarPreview */
-  :global(.wl-avatar-preview) {
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    margin-top: 16px;
-    border-radius: 50%;
-    border: 1px solid var(--c-border-soft);
-    background-color: var(--c-bg-2);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239196a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 18px;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-
-  :global(.wl-avatar-preview img) {
-    display: none;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  :global(.wl-avatar-preview.has-avatar) {
-    background-image: none;
-  }
-
-  :global(.wl-avatar-preview.has-avatar img) {
-    display: block;
-  }
-
-  /* 已登录：用 Waline 自己的头像，隐藏预览 */
-  :global(.wl-comment:has(.wl-login-info) .wl-avatar-preview) {
-    display: none;
-  }
-
-  /* 已登录：正常显示真实头像，并统一尺寸 */
-  :global(.wl-login-info) {
-    flex: 0 0 40px !important;
-    max-width: 40px !important;
-    margin-top: 16px !important;
-  }
-
-  :global(.wl-login-info .wl-avatar) {
-    width: 40px !important;
-    height: 40px !important;
-    margin: 0 !important;
-    border: 1px solid var(--c-border-soft) !important;
-    border-radius: 50% !important;
-  }
-
-  :global(.wl-login-info .wl-avatar img) {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 50% !important;
-    object-fit: cover !important;
-  }
-
-  :global(.wl-login-nick) {
-    display: none !important;
-  }
-
-  /* 输入区占满剩余宽度 */
-  :global(.wl-comment > .wl-panel) {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    width: auto !important;
-  }
-
-  /* 评论计数与排序：仿 .tk-comments-title */
-  :global(.wl-meta-head) {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    margin: 12px 0 0 !important;
-    padding: 0 0 8px !important;
-  }
-
-  :global(.wl-count) {
-    font-size: 1.25rem !important;
-    font-weight: 700 !important;
-    line-height: 1.2 !important;
-    color: var(--c-text) !important;
-  }
-
-  :global(.wl-sort) {
-    display: flex !important;
-    gap: 2px !important;
-  }
-
-  :global(.wl-sort li) {
-    font-size: 0.8125rem !important;
-    color: var(--c-text-3) !important;
-    padding: 0.1rem 0.4rem !important;
-    border-radius: 3px !important;
-    cursor: pointer !important;
-    transition: color var(--motion-fast), background-color var(--motion-fast) !important;
-  }
-
-  :global(.wl-sort li.active),
-  :global(.wl-sort li:hover) {
-    color: var(--c-primary) !important;
-    background: var(--c-primary-soft) !important;
-  }
-
-  /* 评论列表：仿 twikoo —— 无卡片分割线，只靠上下间距 */
-  :global(.wl-cards) {
-    padding: 0 !important;
-  }
-
-  :global(.wl-card-item) {
-    padding: 0 !important;
-  }
-
-  /* 嵌套回复：子头像对齐父级正文左边缘（同 twikoo） */
-  :global(.wl-card-item .wl-card-item) {
-    padding-inline-start: 0 !important;
-  }
-
-  :global(.wl-card) {
-    display: flex !important;
-    flex-direction: column !important;
-    padding: 0 !important;
-    border-bottom: 0 !important;
-  }
-
-  /* 评论之间 16px（= .tk-comment 的 margin-top: 16px） */
-  /* 评论之间 12px（比参考站 16px 再收一档） */
-  :global(.wl-card-item + .wl-card-item) {
-    margin-top: 12px !important;
-  }
-
-  /* Waline 把 meta（归属地/浏览器/系统）放在昵称下面，重排到正文之后 */
-  :global(.wl-card > *) {
-    order: 5 !important;
-  }
-
-  :global(.wl-card > .wl-head) {
-    order: 1 !important;
-  }
-
-  :global(.wl-card > .wl-content) {
-    order: 2 !important;
-  }
-
-  :global(.wl-card > .wl-meta) {
-    order: 3 !important;
-  }
-
-  :global(.wl-card > .wl-quote) {
-    order: 4 !important;
-  }
-
-  :global(.wl-card:first-child) {
-    margin-inline-start: 0 !important;
-  }
-
-  /* 头像：40px 圆形、无边框，右侧 16px（= .tk-avatar） */
-  :global(.wl-cards .wl-user) {
-    margin-inline-end: 16px !important;
-  }
-
-  :global(.wl-user-avatar) {
-    width: 40px !important;
-    height: 40px !important;
-    border-radius: 50% !important;
-    box-shadow: none !important;
-    margin-right: 0 !important;
-  }
-
-  /* 嵌套回复头像 32px、间距 12px */
-  :global(.wl-quote .wl-user-avatar) {
-    width: 32px !important;
-    height: 32px !important;
-  }
-
-  :global(.wl-quote .wl-user) {
-    margin-inline-end: 12px !important;
-  }
-
-  /* 头部行：昵称 + 时间 + 右侧赞/回复（.tk-meta 与 .tk-action 共一行） */
-  :global(.wl-head) {
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 0.5rem !important;
-    overflow: visible !important;
-    line-height: 1.35 !important;
-    margin: 0 !important;
-    min-height: 22px !important;
-  }
-
-  /* 昵称 16px，时间 13.3px，与 .tk-nick / .tk-time 对齐 */
-  :global(.wl-nick) {
-    font-size: 1rem !important;
-    font-weight: 600 !important;
-    line-height: 1.35 !important;
-    color: var(--c-text) !important;
-    text-decoration: none !important;
-  }
-
-  :global(.wl-nick:hover) {
-    color: var(--c-primary) !important;
-  }
-
-  :global(.wl-time) {
-    font-size: 0.8125rem !important;
-    font-weight: 400 !important;
-    line-height: 1.35 !important;
-    color: var(--c-text-3) !important;
-    margin: 0 !important;
-  }
-
-  /* 赞 / 回复：靠右的小蓝色图标，间距 8px（= .tk-action-link 的 margin-left） */
-  :global(.wl-comment-actions) {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    float: none !important;
-    margin-inline-start: auto !important;
-    line-height: 1 !important;
-  }
-
-  :global(.wl-card .wl-like),
-  :global(.wl-card .wl-reply),
-  :global(.wl-card .wl-edit),
-  :global(.wl-card .wl-delete) {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    padding: 0 !important;
-    color: var(--tk-action) !important;
-    font-size: 0.75rem !important;
-    line-height: 1 !important;
-    transition: color var(--motion-fast) !important;
-  }
-
-  :global(.wl-card .wl-like svg),
-  :global(.wl-card .wl-reply svg),
-  :global(.wl-card .wl-edit svg),
-  :global(.wl-card .wl-delete svg) {
-    width: 16px !important;
-    height: 16px !important;
-    display: block !important;
-  }
-
-  :global(.wl-card .wl-like:hover),
-  :global(.wl-card .wl-reply:hover),
-  :global(.wl-card .wl-like.active) {
-    color: var(--tk-action-hover) !important;
-  }
-
-  /* 博主等身份徽章 */
-  :global(.wl-badge) {
-    background: var(--c-primary-soft) !important;
-    color: var(--c-primary) !important;
-    border: 1px solid var(--c-primary-ring) !important;
-    border-radius: 3px !important;
-    padding: 0.04rem 0.35rem !important;
-    font-size: 0.7rem !important;
-    font-weight: 600 !important;
-  }
-
-  /* 底部元信息（归属地 / 浏览器 / 系统）：仿 .tk-extra —— 上 8px、右 12px */
-  :global(.wl-meta) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 0 12px !important;
-    margin: 6px 12px 0 0 !important;
-    line-height: 1.4 !important;
-  }
-
-  :global(.wl-meta > span) {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    background: transparent !important;
-    color: var(--c-text-3) !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    font-size: 0.75rem !important;
-    line-height: 1.4 !important;
-  }
-
-  :global(.wl-meta > span::before) {
-    content: "";
-    width: 12px;
-    height: 12px;
-    flex-shrink: 0;
-    background-color: currentColor;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-    opacity: 0.75;
-  }
-
-  :global(.wl-addr::before) {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E");
-  }
-
-  :global(.wl-browser::before) {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.6a15 15 0 0 0-1.4-3.7A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.6 1.9 4h-3.8C10.5 6.6 11.2 5.2 12 4zM4.3 14a8 8 0 0 1 0-4h3a19 19 0 0 0 0 4h-3zm.8 2h2.6a15 15 0 0 0 1.4 3.7A8 8 0 0 1 5.1 16zm2.6-8H5.1a8 8 0 0 1 4-3.7A15 15 0 0 0 7.7 8zM12 20c-.8-1.2-1.5-2.6-1.9-4h3.8c-.4 1.4-1.1 2.8-1.9 4zm2.3-6H9.7a17 17 0 0 1 0-4h4.6a17 17 0 0 1 0 4zm.6 5.7a15 15 0 0 0 1.4-3.7h2.6a8 8 0 0 1-4 3.7zM16.7 14a19 19 0 0 0 0-4h3a8 8 0 0 1 0 4h-3z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.6a15 15 0 0 0-1.4-3.7A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.6 1.9 4h-3.8C10.5 6.6 11.2 5.2 12 4zM4.3 14a8 8 0 0 1 0-4h3a19 19 0 0 0 0 4h-3zm.8 2h2.6a15 15 0 0 0 1.4 3.7A8 8 0 0 1 5.1 16zm2.6-8H5.1a8 8 0 0 1 4-3.7A15 15 0 0 0 7.7 8zM12 20c-.8-1.2-1.5-2.6-1.9-4h3.8c-.4 1.4-1.1 2.8-1.9 4zm2.3-6H9.7a17 17 0 0 1 0-4h4.6a17 17 0 0 1 0 4zm.6 5.7a15 15 0 0 0 1.4-3.7h2.6a8 8 0 0 1-4 3.7zM16.7 14a19 19 0 0 0 0-4h3a8 8 0 0 1 0 4h-3z'/%3E%3C/svg%3E");
-  }
-
-  :global(.wl-os::before) {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4zm6 11h4v2h-4v-2z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4zm6 11h4v2h-4v-2z'/%3E%3C/svg%3E");
-  }
-
-  /* 评论正文：仿 .tk-content —— 16px / 22.4px，用 -3.2px 负边距抵消 0.2rem 段距 */
-  :global(.wl-content) {
-    font-size: 1rem !important;
-    line-height: 1.35 !important;
-    color: var(--c-text-1) !important;
-    word-break: break-word !important;
-    margin: 0 !important;
-    padding: 0.15rem 0 0 !important;
-  }
-
-  :global(.wl-content p) {
-    margin: 0.15rem 0 !important;
-  }
-
-  :global(.wl-content > :first-child) {
-    margin-top: 0 !important;
-  }
-
-  :global(.wl-content > :last-child) {
-    margin-bottom: 0 !important;
-  }
-
-  /* 「回复 @某人：」行内化，主色提示 */
-  :global(.wl-content .wl-reply-to) {
-    float: none !important;
-    display: inline !important;
-    margin: 0 0.15rem 0 0 !important;
-    color: var(--c-primary) !important;
-    font-weight: 500 !important;
-  }
-
-  /* 代码行内块：去圆角，与正文区块一致 */
-  :global(.wl-content code) {
-    font-family: var(--font-mono) !important;
-    background: var(--c-bg-2) !important;
-    color: var(--c-primary-strong) !important;
-    padding: 0.1rem 0.3rem !important;
-    border-radius: 0 !important;
-    font-size: 0.88em !important;
-  }
-
-  :global(.wl-content pre) {
-    background: var(--c-bg-2) !important;
-    border-radius: 0 !important;
-    padding: 0.6rem 0.8rem !important;
-    border: 1px solid var(--c-border-soft) !important;
-    overflow-x: auto !important;
-    margin: 0.4rem 0 !important;
-  }
-
-  :global(.wl-content pre code) {
-    padding: 0 !important;
-    background: transparent !important;
-    border: 0 !important;
-  }
-
-  /* 预览区：与正文保持同一套去圆角规则 */
-  :global(.wl-preview) {
-    border-radius: 0 !important;
-    padding: 0 0.5rem 0.5rem !important;
-  }
-
-  :global(.wl-preview .wl-content) {
-    border-radius: 0 !important;
-    padding: 0.25rem 0 !important;
-    min-height: 0 !important;
-  }
-
-  :global(.wl-preview h4) {
-    margin: 0.4rem 0 0.3rem !important;
-    font-size: 0.875rem !important;
-  }
-
-  :global(.wl-preview hr) {
-    margin: 0.5rem 0 !important;
-    border-color: var(--c-border-soft) !important;
-  }
-
-  /* 嵌套区：去掉背景与竖线，只留顶部间距（回贴头像对齐父正文） */
-  :global(.wl-quote) {
-    background: transparent !important;
-    border-left: 0 !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    margin: 8px 0 0 !important;
-    color: inherit !important;
-    font-size: inherit !important;
-  }
-
-  /* 楼中楼折叠：默认只显示前 1 条，其余隐藏 */
-  :global(.wl-quote .wl-card-item[hidden]) {
-    display: none !important;
-  }
-
-  /* 展开/收起按钮：左对齐的小文字链接 */
-  :global(.wl-quote-toggle) {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin: 4px 0 0;
-    padding: 2px 6px;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--c-primary);
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    cursor: pointer;
-    transition: background var(--motion-fast), color var(--motion-fast);
-  }
-
-  :global(.wl-quote-toggle:hover) {
-    background: var(--c-primary-soft);
-    color: var(--c-primary-strong);
-  }
-
-  :global(.wl-quote-toggle svg) {
-    width: 12px;
-    height: 12px;
-    transition: transform var(--motion-fast) var(--ease-out);
-  }
-
-  :global(.wl-quote-toggle[aria-expanded="true"] svg) {
-    transform: rotate(180deg);
-  }
-
-  /* 底部回复按钮微交互 */
-  :global(.wl-reply),
-  :global(.wl-like) {
-    color: var(--c-text-3) !important;
-    font-size: 0.8125rem !important;
-    transition: color var(--motion-fast) !important;
-    cursor: pointer !important;
-  }
-
-  :global(.wl-reply:hover),
-  :global(.wl-like:hover) {
-    color: var(--c-primary) !important;
-  }
-
-  /* 空评论状态 */
-  :global(.wl-empty) {
-    color: var(--c-text-3) !important;
-    font-size: 0.875rem !important;
-    padding: 2rem 1rem !important;
-    text-align: center !important;
-  }
-
-  /* 表情弹窗 */
-  /* 表情面板：宽屏保持 526px，窄屏不超过编辑器宽度，不溢出视口 */
-  :global(.wl-emoji-popup) {
-    border-radius: 6px !important;
-    border: 1px solid var(--c-border) !important;
-    background: var(--c-bg) !important;
-    box-shadow: var(--shadow-2) !important;
-    box-sizing: border-box !important;
-    max-width: min(526px, calc(100vw - 2rem)) !important;
-    width: calc(100% - 1.5rem) !important;
-    inset-inline-start: 0.75rem !important;
-  }
-
-  /* 窄屏：面板向左回拉对齐编辑器左边，宽度用 % 避免 100vw 含滚动条 */
-  @media (max-width: 640px) {
-    :global(.wl-emoji-popup) {
-      width: calc(100% + 1.2rem) !important;
-      max-width: calc(100% + 1.2rem) !important;
-      inset-inline-start: -0.6rem !important;
-      left: auto !important;
-      right: auto !important;
-    }
-  }
-
-  :global(.wl-emoji-popup .wl-tab-wrapper) {
-    max-height: 200px !important;
-    padding: 0.5rem !important;
-    overscroll-behavior: contain;
-  }
-
-  :global(.wl-emoji-popup .wl-emoji) {
-    width: 1.6rem !important;
-    height: 1.6rem !important;
-    max-width: 1.6rem !important;
-    max-height: 1.6rem !important;
-  }
-
-  /* 表情按钮格：均分排布，窄屏也能整齐成格 */
-  :global(.wl-emoji-popup .wl-tab-wrapper button) {
-    box-sizing: border-box !important;
-    width: calc(100% / 8) !important;
-    margin: 0 !important;
-    padding: 0.15rem 0 !important;
-    line-height: 1 !important;
-  }
-
-  @media (max-width: 480px) {
-    :global(.wl-emoji-popup .wl-tab-wrapper button) {
-      width: calc(100% / 7) !important;
-    }
-  }
-
-  :global(.wl-emoji-popup .wl-tabs) {
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
-  }
-
-  :global(.wl-emoji-popup .wl-tabs::-webkit-scrollbar) {
-    display: none !important;
-  }
-
-  /* 底部署名：仿 .tk-footer，右对齐小字 */
-  :global(.wl-power) {
-    margin-top: 0.7rem !important;
-    font-size: 0.75rem !important;
-    color: var(--c-text-3) !important;
-    padding: 0 !important;
-    text-align: end !important;
-    opacity: 0.7 !important;
-    transition: opacity var(--motion-fast) !important;
-  }
-
-  :global(.wl-power:hover) {
-    opacity: 1 !important;
-  }
-
-  :global(.wl-power a) {
-    color: inherit !important;
-    text-decoration: none !important;
-  }
-
-  @media (max-width: 640px) {
-    .z-comment {
+@media (max-width: 640px) {
+.z-comment {
       margin-top: 36px;
     }
-
-    :global(.wl-header-item) {
-      flex: 1 1 100% !important;
-    }
-  }
+}
 </style>

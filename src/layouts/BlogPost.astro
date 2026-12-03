@@ -6,7 +6,6 @@ import FormattedDate from '../components/FormattedDate.astro';
 import BlogAside from '../components/BlogAside.astro';
 import Icon from '../components/Icon.astro';
 import WalineComment from '../components/WalineComment.astro';
-import { WALINE_CONFIG } from '../consts';
 
 type Props = CollectionEntry<'blog'>['data'] & {
   headings?: MarkdownHeading[];
@@ -90,22 +89,6 @@ const tocHeadings = headings.filter(
               <Icon name="clock" />
               {readingMinutes} 分钟
             </span>
-          )
-        }
-        {
-          WALINE_CONFIG.serverURL && (
-            <>
-              <span class="meta-item meta-views" title="阅读量">
-                <Icon name="eye" />
-                <span class="waline-pageview-count" data-path={Astro.url.pathname} />
-                <span class="sr-only">次阅读</span>
-              </span>
-              <span class="meta-item meta-comments" title="评论数">
-                <Icon name="comment" />
-                <span class="waline-comment-count" data-path={Astro.url.pathname} />
-                <span class="sr-only">条评论</span>
-              </span>
-            </>
           )
         }
       </div>

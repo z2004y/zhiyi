@@ -1,1 +1,767 @@
 :root{--waline-font-size: 1rem;--waline-white: #fff;--waline-light-grey: #999;--waline-dark-grey: #666;--waline-theme-color: #27ae60;--waline-active-color: #2ecc71;--waline-color: #444;--waline-bg-color: #fff;--waline-bg-color-light: #f8f8f8;--waline-bg-color-hover: #f0f0f0;--waline-border-color: #ddd;--waline-disable-bg-color: #f8f8f8;--waline-disable-color: #000;--waline-code-bg-color: #282c34;--waline-warning-color: #915930;--waline-warning-bg-color: rgb(234 179 8 / 14%);--waline-bq-color: #f0f0f0;--waline-avatar-size: 3.25rem;--waline-m-avatar-size: calc(var(--waline-avatar-size) * 9 / 13);--waline-badge-color: #3498db;--waline-badge-font-size: 0.75em;--waline-info-bg-color: #f8f8f8;--waline-info-color: #999;--waline-info-font-size: 0.625em;--waline-border: 1px solid var(--waline-border-color);--waline-avatar-radius: 50%;--waline-box-shadow: none}[data-waline]{font-size:var(--waline-font-size);text-align:start}[dir=rtl] [data-waline]{direction:rtl}[data-waline] *{box-sizing:content-box;line-height:1.75}[data-waline] p{color:var(--waline-color)}[data-waline] a{position:relative;display:inline-block;color:var(--waline-theme-color);text-decoration:none;overflow-wrap:break-word;cursor:pointer}[data-waline] a:hover{color:var(--waline-active-color)}[data-waline] img{max-width:100%;max-height:400px;border:none}[data-waline] hr{margin:.825em 0;border-style:dashed;border-color:var(--waline-bg-color-light)}[data-waline] code,[data-waline] pre{margin:0;padding:.2em .4em;border-radius:3px;background:var(--waline-bg-color-light);font-size:85%}[data-waline] pre{overflow:auto;padding:10px;line-height:1.45}[data-waline] pre::-webkit-scrollbar{width:6px;height:6px}[data-waline] pre::-webkit-scrollbar-track-piece:horizontal{border-radius:6px;background:rgba(0,0,0,.1)}[data-waline] pre::-webkit-scrollbar-thumb:horizontal{width:6px;border-radius:6px;background:var(--waline-theme-color)}[data-waline] pre code{padding:0;background:rgba(0,0,0,0);color:var(--waline-color);white-space:pre-wrap;word-break:keep-all}[data-waline] blockquote{margin:.5em 0;padding:.5em 0 .5em 1em;border-inline-start:8px solid var(--waline-bq-color);color:var(--waline-dark-grey)}[data-waline] blockquote>p{margin:0}[data-waline] ol,[data-waline] ul{margin-inline-start:1.25em;padding:0}[data-waline] input[type=checkbox],[data-waline] input[type=radio]{display:inline-block;vertical-align:middle;margin-top:-2px}.wl-btn{display:inline-block;vertical-align:middle;min-width:2.5em;margin-bottom:0;padding:.5em 1em;border:1px solid var(--waline-border-color);border-radius:.5em;background:rgba(0,0,0,0);color:var(--waline-color);font-weight:400;font-size:.75em;line-height:1.5;text-align:center;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;transition-duration:.4s}.wl-btn:hover,.wl-btn:active{border-color:var(--waline-theme-color);color:var(--waline-theme-color)}.wl-btn:disabled{border-color:var(--waline-border-color);background:var(--waline-disable-bg-color);color:var(--waline-disable-color);cursor:not-allowed}.wl-btn.primary{border-color:var(--waline-theme-color);background:var(--waline-theme-color);color:var(--waline-white)}.wl-btn.primary:hover,.wl-btn.primary:active{border-color:var(--waline-active-color);background:var(--waline-active-color);color:var(--waline-white)}.wl-btn.primary:disabled{border-color:var(--waline-border-color);background:var(--waline-disable-bg-color);color:var(--waline-disable-color);cursor:not-allowed}.wl-loading{text-align:center}.wl-loading svg{margin:0 auto}.wl-comment{position:relative;display:flex;margin-bottom:.75em}.wl-close{position:absolute;inset-inline-end:-4px;top:-4px;padding:0;border:none;background:rgba(0,0,0,0);line-height:1;cursor:pointer}.wl-login-info{max-width:80px;margin-top:.75em;text-align:center}.wl-logout-btn{position:absolute;inset-inline-end:-10px;top:-10px;padding:3px;border:none;background:rgba(0,0,0,0);line-height:0;cursor:pointer}.wl-avatar{position:relative;width:var(--waline-avatar-size);height:var(--waline-avatar-size);margin:0 auto;border:var(--waline-border);border-radius:var(--waline-avatar-radius)}@media(max-width: 720px){.wl-avatar{width:var(--waline-m-avatar-size);height:var(--waline-m-avatar-size)}}.wl-avatar img{width:100%;height:100%;border-radius:var(--waline-avatar-radius)}.wl-login-nick{display:block;color:var(--waline-theme-color);font-size:.75em;word-break:break-all}.wl-panel{position:relative;flex-shrink:1;width:100%;margin:.5em;border:var(--waline-border);border-radius:.75em;background:var(--waline-bg-color);box-shadow:var(--waline-box-shadow)}.wl-header{display:flex;overflow:hidden;padding:0 4px;border-bottom:2px dashed var(--waline-border-color);border-top-left-radius:.75em;border-top-right-radius:.75em}@media(max-width: 580px){.wl-header{display:block}}.wl-header label{min-width:40px;padding:.75em .5em;color:var(--waline-color);font-size:.75em;text-align:center}.wl-header input{flex:1;resize:none;width:0;padding:.5em;background:rgba(0,0,0,0);font-size:.625em}.wl-header-item{display:flex;flex:1}@media(max-width: 580px){.wl-header-item:not(:last-child){border-bottom:2px dashed var(--waline-border-color)}}.wl-header-1 .wl-header-item{width:100%}.wl-header-2 .wl-header-item{width:50%}@media(max-width: 580px){.wl-header-2 .wl-header-item{flex:0;width:100%}}.wl-header-3 .wl-header-item{width:33.33%}@media(max-width: 580px){.wl-header-3 .wl-header-item{width:100%}}.wl-editor{position:relative;resize:vertical;box-sizing:border-box;width:calc(100% - 1em);min-height:8.75em;margin:.75em .5em;border-radius:.5em;background:rgba(0,0,0,0);font-size:.875em}.wl-editor,.wl-input{max-width:100%;border:none;color:var(--waline-color);outline:none;transition:all .25s ease}.wl-editor:focus,.wl-input:focus{background:var(--waline-bg-color-light)}.wl-preview{padding:0 .5em .5em}.wl-preview h4{margin:.25em;font-weight:bold;font-size:.9375em}.wl-preview .wl-content{min-height:1.25em;padding:.25em;overflow-wrap:break-word;hyphens:auto}.wl-preview .wl-content>*:first-child{margin-top:0}.wl-preview .wl-content>*:last-child{margin-bottom:0}.wl-footer{position:relative;display:flex;flex-wrap:wrap;margin:.5em .75em}.wl-actions{display:flex;flex:2;align-items:center}.wl-action{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;margin:2px;padding:0;border:none;background:rgba(0,0,0,0);color:var(--waline-color);font-size:16px;cursor:pointer}.wl-action:hover{color:var(--waline-theme-color)}.wl-action.active{color:var(--waline-active-color)}#wl-image-upload{display:none}#wl-image-upload:focus+label{color:var(--waline-color)}#wl-image-upload:focus-visible+label{outline:-webkit-focus-ring-color auto 1px}.wl-info{display:flex;flex:3;align-items:center;justify-content:flex-end}.wl-info .wl-text-number{color:var(--waline-info-color);font-size:.75em}.wl-info .wl-text-number .illegal{color:red}.wl-info button{margin-inline-start:.75em}.wl-info button svg{display:block;margin:0 auto;line-height:18px}.wl-emoji-popup{position:absolute;inset-inline-start:1.25em;top:100%;z-index:10;display:none;width:100%;max-width:526px;border:var(--waline-border);border-radius:6px;background:var(--waline-bg-color);box-shadow:var(--waline-box-shadow)}.wl-emoji-popup.display{display:block}.wl-emoji-popup button{display:inline-block;vertical-align:middle;width:2em;margin:.125em;padding:0;border-width:0;background:rgba(0,0,0,0);font-size:inherit;line-height:2;text-align:center;cursor:pointer}.wl-emoji-popup button:hover{background:var(--waline-bg-color-hover)}.wl-emoji-popup .wl-emoji{display:inline-block;vertical-align:middle;max-width:1.5em;max-height:1.5em}.wl-emoji-popup .wl-emoji-preview{position:absolute;top:-4em;left:0;z-index:1;display:block;max-width:3em;max-height:3em;padding:.25em;border:var(--waline-border);border-radius:4px;background:var(--waline-bg-color);box-shadow:var(--waline-box-shadow)}.wl-emoji-popup .wl-tab-wrapper{overflow-y:auto;max-height:145px;padding:.5em}.wl-emoji-popup .wl-tab-wrapper::-webkit-scrollbar{width:6px;height:6px}.wl-emoji-popup .wl-tab-wrapper::-webkit-scrollbar-track-piece:vertical{border-radius:6px;background:rgba(0,0,0,.1)}.wl-emoji-popup .wl-tab-wrapper::-webkit-scrollbar-thumb:vertical{width:6px;border-radius:6px;background:var(--waline-theme-color)}.wl-emoji-popup .wl-tabs{position:relative;overflow-x:auto;padding:0 6px;white-space:nowrap}.wl-emoji-popup .wl-tabs::before{content:" ";position:absolute;top:0;right:0;left:0;z-index:2;height:1px;background:var(--waline-border-color)}.wl-emoji-popup .wl-tabs::-webkit-scrollbar{width:6px;height:6px}.wl-emoji-popup .wl-tabs::-webkit-scrollbar-track-piece:horizontal{border-radius:6px;background:rgba(0,0,0,.1)}.wl-emoji-popup .wl-tabs::-webkit-scrollbar-thumb:horizontal{height:6px;border-radius:6px;background:var(--waline-theme-color)}.wl-emoji-popup .wl-tab{position:relative;margin:0;padding:0 .5em}.wl-emoji-popup .wl-tab.active{z-index:3;border:1px solid var(--waline-border-color);border-top-width:0;border-bottom-right-radius:6px;border-bottom-left-radius:6px;background:var(--waline-bg-color)}.wl-gif-popup{position:absolute;inset-inline-start:1.25em;top:100%;z-index:10;width:calc(100% - 3em);padding:.75em .75em .25em;border:var(--waline-border);border-radius:6px;background:var(--waline-bg-color);box-shadow:var(--waline-box-shadow);opacity:0;visibility:hidden;transition:transform .2s ease-out,opacity .2s ease-out;transform:scale(0.9, 0.9);transform-origin:0 0}.wl-gif-popup.display{opacity:1;visibility:visible;transform:none}.wl-gif-popup input{box-sizing:border-box;width:100%;margin-bottom:10px;padding:3px 5px;border:var(--waline-border)}.wl-gif-popup img{display:block;box-sizing:border-box;width:100%;border-width:2px;border-style:solid;border-color:#fff;cursor:pointer}.wl-gif-popup img:hover{border-color:var(--waline-theme-color);border-radius:2px}.wl-gallery{display:flex;overflow-y:auto;max-height:80vh}.wl-gallery-column{display:flex;flex:1;flex-direction:column;height:-webkit-max-content;height:-moz-max-content;height:max-content}.wl-cards .wl-user{--avatar-size: var(--waline-avatar-size);position:relative;margin-inline-end:.75em}@media(max-width: 720px){.wl-cards .wl-user{--avatar-size: var(--waline-m-avatar-size)}}.wl-cards .wl-user .wl-user-avatar{width:var(--avatar-size);height:var(--avatar-size);border-radius:var(--waline-avatar-radius);box-shadow:var(--waline-box-shadow)}.wl-cards .wl-user .verified-icon,.wl-cards .wl-user .administrator-icon{position:absolute;inset-inline-start:calc(var(--avatar-size)*3/4);top:calc(var(--avatar-size)*3/4);border-radius:50%;background:var(--waline-bg-color);box-shadow:var(--waline-box-shadow)}.wl-card-item{position:relative;display:flex;padding:.5em}.wl-card-item .wl-card-item{padding-inline-end:0}.wl-card{flex:1;width:0;padding-bottom:.5em;border-bottom:1px dashed var(--waline-border-color)}.wl-card:first-child{margin-inline-start:1em}.wl-card-item:last-child>.wl-card{border-bottom:none}.wl-card .wl-nick svg{position:relative;bottom:-0.125em;line-height:1}.wl-card .wl-head{overflow:hidden;line-height:1.5}.wl-card .wl-head .wl-nick{position:relative;display:inline-block;margin-inline-end:.5em;font-weight:bold;font-size:.875em;line-height:1;text-decoration:none}.wl-card span.wl-nick{color:var(--waline-dark-grey)}.wl-card .wl-badge{display:inline-block;margin-inline-end:1em;padding:0 .3em;border:1px solid var(--waline-badge-color);border-radius:4px;color:var(--waline-badge-color);font-size:var(--waline-badge-font-size)}.wl-card .wl-time{margin-inline-end:.875em;color:var(--waline-info-color);font-size:.75em}.wl-card .wl-meta{position:relative;line-height:1}.wl-card .wl-meta>span{display:inline-block;margin-inline-end:.25em;padding:2px 4px;border-radius:.2em;background:var(--waline-info-bg-color);color:var(--waline-info-color);font-size:var(--waline-info-font-size);line-height:1.5}.wl-card .wl-meta>span:empty{display:none}.wl-card .wl-comment-actions{float:right;line-height:1}[dir=rtl] .wl-card .wl-comment-actions{float:left}.wl-card .wl-delete,.wl-card .wl-like,.wl-card .wl-reply,.wl-card .wl-edit,.wl-card .wl-rss{display:inline-flex;align-items:center;border:none;background:rgba(0,0,0,0);color:var(--waline-color);line-height:1;cursor:pointer;transition:color .2s ease}.wl-card .wl-delete:hover,.wl-card .wl-like:hover,.wl-card .wl-reply:hover,.wl-card .wl-edit:hover,.wl-card .wl-rss:hover{color:var(--waline-theme-color)}.wl-card .wl-delete.active,.wl-card .wl-like.active,.wl-card .wl-reply.active,.wl-card .wl-edit.active,.wl-card .wl-rss.active{color:var(--waline-active-color)}.wl-card .wl-warning{margin-top:1em;padding:.5em 1em;border:1px dashed var(--waline-warning-color);border-radius:5px;background:var(--waline-warning-bg-color);color:var(--waline-warning-color);font-size:.875em;line-height:1em}.wl-card .wl-content{position:relative;margin-bottom:.75em;padding-top:.625em;font-size:.875em;line-height:2;overflow-wrap:break-word}.wl-card .wl-content.expand{overflow:hidden;max-height:8em;cursor:pointer}.wl-card .wl-content.expand::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:3.15em;z-index:999;display:block;width:100%;background:linear-gradient(180deg, #000, rgba(255, 255, 255, 0.9))}.wl-card .wl-content.expand::after{content:attr(data-expand);position:absolute;inset-inline-start:0;bottom:0;z-index:999;display:block;width:100%;height:3.15em;background:rgba(255,255,255,.9);color:#828586;line-height:3.15em;text-align:center}.wl-card .wl-content .wl-reply-to{float:left;margin-right:.5em}.wl-card .wl-admin-actions{margin:8px 0;font-size:12px;text-align:right}.wl-card .wl-comment-status{margin:0 8px}.wl-card .wl-comment-status .wl-btn{border-radius:0}.wl-card .wl-comment-status .wl-btn:first-child{border-inline-end:0;border-radius:.5em 0 0 .5em}.wl-card .wl-comment-status .wl-btn:last-child{border-inline-start:0;border-radius:0 .5em .5em 0}.wl-card .wl-quote{border-inline-start:1px dashed rgba(237,237,237,.5)}.wl-card .wl-quote .wl-user{--avatar-size: var(--waline-m-avatar-size)}.wl-close-icon{color:var(--waline-border-color)}.wl-content .vemoji,.wl-content .wl-emoji{display:inline-block;vertical-align:baseline;height:1.25em;margin:-0.125em .25em}.wl-content .wl-tex{background:var(--waline-info-bg-color);color:var(--waline-info-color)}.wl-content span.wl-tex{display:inline-block;margin-inline-end:.25em;padding:2px 4px;border-radius:.2em;font-size:var(--waline-info-font-size);line-height:1.5}.wl-content p.wl-tex{text-align:center}.wl-content .katex-display{overflow:auto hidden;padding-top:.2em;padding-bottom:.2em;-webkit-overflow-scrolling:touch}.wl-content .katex-display::-webkit-scrollbar{height:3px}.wl-content .katex-error{color:red}.wl-count{flex:1;font-weight:bold;font-size:1.25em}.wl-empty{overflow:auto;padding:1.25em;color:var(--waline-color);text-align:center}.wl-operation{text-align:center}.wl-operation button{margin:1em 0}.wl-power{margin-inline-start:auto;padding:.5em 0;color:var(--waline-light-grey);font-size:var(--waline-info-font-size);text-align:end}.wl-meta-head{display:flex;flex-direction:row;align-items:center;padding:.375em}.wl-sort{margin:0;list-style-type:none}.wl-sort li{display:inline-block;color:var(--waline-info-color);font-size:.75em;cursor:pointer}.wl-sort li.active{color:var(--waline-theme-color)}.wl-sort li+li{margin-inline-start:1em}.wl-meta-foot{display:flex;flex-direction:row;align-items:center;justify-content:space-between}.wl-rss{display:flex;flex-wrap:nowrap;gap:5px;overflow:hidden;max-width:16px;transition:all .2s ease-in-out}.wl-rss:hover{max-width:100%}.wl-rss>a{display:flex;flex-shrink:0;gap:2px}.wl-rss span{color:var(--waline-light-grey);font-size:var(--waline-info-font-size);text-align:end}.wl-reaction{overflow:auto hidden;margin-bottom:1.75em;text-align:center}.wl-reaction img{width:100%;height:100%;transition:all 250ms ease-in-out}.wl-reaction-title{margin:16px auto;font-weight:bold;font-size:18px}.wl-reaction-list{display:flex;flex-direction:row;gap:16px;justify-content:center;margin:0;padding:8px;list-style-type:none}@media(max-width: 580px){.wl-reaction-list{gap:12px}}[data-waline] .wl-reaction-list{margin-inline-start:0}.wl-reaction-item{display:flex;flex-direction:column;align-items:center;cursor:pointer}.wl-reaction-item:hover img,.wl-reaction-item.active img{transform:scale(1.15)}.wl-reaction-img{position:relative;width:42px;height:42px}@media(max-width: 580px){.wl-reaction-img{width:32px;height:32px}}.wl-reaction-loading{position:absolute;inset-inline-end:-5px;top:-4px;width:18px;height:18px;color:var(--waline-theme-color)}.wl-reaction-votes{position:absolute;inset-inline-end:-9px;top:-9px;min-width:1em;padding:2px;border:1px solid var(--waline-theme-color);border-radius:1em;background:var(--waline-bg-color);color:var(--waline-theme-color);font-weight:700;font-size:.75em;line-height:1}.wl-reaction-item.active .wl-reaction-votes{background:var(--waline-theme-color);color:var(--waline-bg-color)}.wl-reaction-text{font-size:.875em}.wl-reaction-item.active .wl-reaction-text{color:var(--waline-theme-color)}.wl-star{display:flex;flex-direction:column;gap:12px}.wl-star-rate{display:flex;gap:6px;justify-content:center;cursor:pointer;user-select:none}.wl-star-item{position:relative;width:24px;height:24px}.wl-star-icon{width:100%;height:100%}.wl-star-outline{fill:none;stroke:var(--waline-light-grey);stroke-width:1.5}.wl-star-solid{fill:var(--waline-theme-color);stroke:var(--waline-theme-color);stroke-width:1.5}.wl-star-score{display:flex;flex-direction:column;gap:6px}.wl-star-row{display:flex;gap:8px;align-items:center}.wl-star-row .wl-star-rate{gap:3px;align-items:center}.wl-star-row .wl-star-item{display:flex;width:12px;height:12px}.wl-star-progress{flex:1;overflow:hidden;height:6px;border-radius:999px;background:var(--waline-bg-color-light)}.wl-star-progress-bar{height:100%;background:var(--waline-theme-color)}.wl-star-percent{width:52px;color:var(--waline-light-grey);font-size:.75em;text-align:right}.wl-content pre,.wl-content pre[class*=language-]{overflow:auto;margin:.75rem 0;padding:1rem 1.25rem;border-radius:6px;background:var(--waline-code-bg-color);line-height:1.4}.wl-content pre code,.wl-content pre[class*=language-] code{padding:0;border-radius:0;background:rgba(0,0,0,0) !important;color:#bbb;direction:ltr}.wl-content code[class*=language-],.wl-content pre[class*=language-]{background:none;color:#ccc;font-size:1em;font-family:Consolas,Monaco,"Andale Mono","Ubuntu Mono",monospace;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;overflow-wrap:normal;tab-size:4;hyphens:none}.wl-content pre[class*=language-]{overflow:auto}.wl-content :not(pre)>code[class*=language-],.wl-content pre[class*=language-]{background:#2d2d2d}.wl-content :not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.wl-content .token.comment,.wl-content .token.block-comment,.wl-content .token.prolog,.wl-content .token.doctype,.wl-content .token.cdata{color:#999}.wl-content .token.punctuation{color:#ccc}.wl-content .token.tag,.wl-content .token.attr-name,.wl-content .token.namespace,.wl-content .token.deleted{color:#e2777a}.wl-content .token.function-name{color:#6196cc}.wl-content .token.boolean,.wl-content .token.number,.wl-content .token.function{color:#f08d49}.wl-content .token.property,.wl-content .token.class-name,.wl-content .token.constant,.wl-content .token.symbol{color:#f8c555}.wl-content .token.selector,.wl-content .token.important,.wl-content .token.atrule,.wl-content .token.keyword,.wl-content .token.builtin{color:#cc99cd}.wl-content .token.string,.wl-content .token.char,.wl-content .token.attr-value,.wl-content .token.regex,.wl-content .token.variable{color:#7ec699}.wl-content .token.operator,.wl-content .token.entity,.wl-content .token.url{color:#67cdcc}.wl-content .token.important,.wl-content .token.bold{font-weight:bold}.wl-content .token.italic{font-style:italic}.wl-content .token.entity{cursor:help}.wl-content .token.inserted{color:green}.wl-content .spoiler{border-radius:.2em;background-color:currentcolor;cursor:help;transition:background .5s}.wl-content .spoiler:focus{background-color:rgba(0,0,0,0)}.wl-recent-item p{display:inline}.wl-user-list{padding:0;list-style:none}.wl-user-list a,.wl-user-list a:hover,.wl-user-list a:visited{color:var(--waline-color);text-decoration:none}.wl-user-list .wl-user-avatar{position:relative;display:inline-block;overflow:hidden;margin-inline-end:10px;border-radius:4px;line-height:0}.wl-user-list .wl-user-avatar>img{width:var(--waline-user-avatar-size, 48px);height:var(--waline-user-avatar-size, 48px)}.wl-user-list .wl-user-badge{position:absolute;inset-inline-end:0;bottom:0;min-width:.7em;height:1.5em;padding:0 .4em;border-radius:4px;background:var(--waline-info-bg-color);color:var(--waline-info-color);font-weight:bold;font-size:10px;line-height:1.5em;text-align:center}.wl-user-list .wl-user-item{margin:10px 0}.wl-user-list .wl-user-item:nth-child(1) .wl-user-badge{background:var(--waline-rank-gold-bg-color, #fa3939);color:var(--waline-white);font-weight:bold}.wl-user-list .wl-user-item:nth-child(2) .wl-user-badge{background:var(--waline-rank-silver-bg-color, #fb811c);color:var(--waline-white);font-weight:bold}.wl-user-list .wl-user-item:nth-child(3) .wl-user-badge{background:var(--waline-rank-copper-bg-color, #feb207);color:var(--waline-white)}.wl-user-list .wl-user-meta{display:inline-block;vertical-align:top}.wl-user-list .wl-badge{display:inline-block;vertical-align:text-top;margin-inline-start:.5em;padding:0 .3em;border:1px solid var(--waline-badge-color);border-radius:4px;color:var(--waline-badge-color);font-size:var(--waline-badge-font-size)}.wl-user-wall{padding:0;list-style:none}.wl-user-wall .wl-user-badge,.wl-user-wall .wl-user-meta{display:none}.wl-user-wall .wl-user-item{position:relative;display:inline-block;transition:transform ease-in-out .2s}.wl-user-wall .wl-user-item::before,.wl-user-wall .wl-user-item::after{position:absolute;bottom:100%;left:50%;z-index:10;opacity:0;pointer-events:none;transition:all .18s ease-out .18s;transform:translate(-50%, 4px);transform-origin:top}.wl-user-wall .wl-user-item::before{content:"";width:0;height:0;border:5px solid rgba(0,0,0,0);border-top-color:rgba(16,16,16,.95)}.wl-user-wall .wl-user-item::after{content:attr(aria-label);margin-bottom:10px;padding:.5em 1em;border-radius:2px;background:rgba(16,16,16,.95);color:#fff;font-size:12px;white-space:nowrap}.wl-user-wall .wl-user-item:hover{transform:scale(1.1)}.wl-user-wall .wl-user-item:hover::before,.wl-user-wall .wl-user-item:hover::after{opacity:1;pointer-events:none;transform:translate(-50%, 0)}.wl-user-wall .wl-user-item img{width:var(--waline-user-avatar-size, 48px);height:var(--waline-user-avatar-size, 48px)}/*# sourceMappingURL=waline.css.map */
+
+/* 从 WalineComment.astro 抽出：Waline 内部结构覆盖样式。
+   这些样式只在评论区真正挂载时才需要，放到运行时注入的样式表里，
+   避免 15.8KB 的样式表阻塞首屏渲染。 */
+/* 输入面板：仿 .tk-submit —— 上边 16px，其余无内距 */
+  .wl-panel {
+    margin: 16px 0 0 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transition: none !important;
+  }
+
+.wl-panel:focus-within {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+/* 昵称/邮箱/网址：32px 高小输入框，下边 8px（= .tk-meta-input） */
+  .wl-header {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    margin: 0 0 8px !important;
+    border-bottom: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+.wl-header-item {
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 8rem !important;
+    height: 2rem !important;
+    padding: 0 0.75rem !important;
+    background: var(--c-bg) !important;
+    border: 1px solid var(--c-border) !important;
+    border-radius: 4px !important;
+    transition: border-color var(--motion-fast) !important;
+  }
+
+.wl-header-item:focus-within {
+    border-color: var(--c-primary) !important;
+  }
+
+.wl-header label {
+    color: var(--c-text-3) !important;
+    font-size: 0.8125rem !important;
+    margin-right: 0.4rem !important;
+    white-space: nowrap !important;
+  }
+
+.wl-header input {
+    height: 100% !important;
+    color: var(--c-text) !important;
+    font-size: 0.8125rem !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+
+/* 文本域：74px 高、14px 字号，自带 4px 圆角描边 */
+  .wl-editor {
+    min-height: 4.6rem !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0.35rem 0.75rem !important;
+    color: var(--c-text) !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    background: var(--c-bg) !important;
+    border: 1px solid var(--c-border) !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+    font-family: inherit !important;
+    transition: border-color var(--motion-fast) !important;
+  }
+
+.wl-editor:focus {
+    border-color: var(--c-primary) !important;
+    outline: none !important;
+  }
+
+.wl-editor::placeholder {
+    color: var(--c-text-3) !important;
+    opacity: 1 !important;
+  }
+
+/* 底部操作与提交栏：仿 .tk-row 内距节奏 */
+  .wl-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+    margin: 0 !important;
+    padding: 8px 0 0 !important;
+    border-top: 0 !important;
+    background: transparent !important;
+  }
+
+/* 工具条图标：尺寸/对齐，隐藏态交由 Waline 自己的 inline display 控制
+     不能用 display 覆盖，否则会把“无 emoji 数据时隐藏”的表情按钮强行显出来 */
+  .wl-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+.wl-action {
+    width: 20px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    border-radius: 3px !important;
+    color: var(--c-text-2) !important;
+    line-height: 1 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: color var(--motion-fast) !important;
+  }
+
+/* Waline 用内联 display 控制显隐（emoji 无数据时隐藏），只保障被显示时的对齐 */
+  .wl-action[style*="display: none"] {
+    display: none !important;
+  }
+
+.wl-action[style*="display: block"],
+  .wl-action[style*="display: inline"] {
+    display: inline-flex !important;
+  }
+
+.wl-action:hover {
+    background: transparent !important;
+    color: var(--c-primary) !important;
+  }
+
+.wl-action svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: inherit !important;
+    fill: currentColor !important;
+  }
+
+/* 删除 Markdown 指南外链（a.wl-action） */
+  a.wl-action {
+    display: none !important;
+  }
+
+/* 按钮：3px 圆角、12px 字 */
+  .wl-btn {
+    height: 1.95rem !important;
+    padding: 0 0.95rem !important;
+    border-radius: 3px !important;
+    border: 1px solid var(--c-border) !important;
+    background: var(--c-bg) !important;
+    color: var(--c-text-1) !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast) !important;
+  }
+
+.wl-btn:hover {
+    border-color: var(--c-primary-ring) !important;
+    color: var(--c-primary) !important;
+  }
+
+/* 提交按钮：与左侧图标、登录按钮同一套描边样式，不用主色实心 */
+  .wl-btn.primary {
+    border-color: var(--c-border) !important;
+    background: var(--c-bg) !important;
+    color: var(--c-text-2) !important;
+    font-weight: 500 !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+.wl-btn.primary svg {
+    color: inherit !important;
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+
+.wl-btn.primary:hover {
+    border-color: var(--c-primary-ring) !important;
+    background: var(--c-bg) !important;
+    color: var(--c-primary) !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+/* 去掉编辑器底部的 meta 行（Powered by / RSS 订阅） */
+  .wl-meta-foot {
+    display: none !important;
+  }
+
+/* 编辑器外层：仿 .tk-row —— 40px 头像 + 输入区，头像右 16px */
+  .wl-comment {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+    margin-bottom: 0 !important;
+  }
+
+/* Waline 只在登录后渲染 .wl-login-info，未登录时用 JS 注入的头像预览
+     头像随邮箱变化（md5 → gravatar），见 setupAvatarPreview */
+  .wl-avatar-preview {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    margin-top: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--c-border-soft);
+    background-color: var(--c-bg-2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239196a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+.wl-avatar-preview img {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+.wl-avatar-preview.has-avatar {
+    background-image: none;
+  }
+
+.wl-avatar-preview.has-avatar img {
+    display: block;
+  }
+
+/* 已登录：用 Waline 自己的头像，隐藏预览 */
+  .wl-comment:has(.wl-login-info) .wl-avatar-preview {
+    display: none;
+  }
+
+/* 已登录：正常显示真实头像，并统一尺寸 */
+  .wl-login-info {
+    flex: 0 0 40px !important;
+    max-width: 40px !important;
+    margin-top: 16px !important;
+  }
+
+.wl-login-info .wl-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    border: 1px solid var(--c-border-soft) !important;
+    border-radius: 50% !important;
+  }
+
+.wl-login-info .wl-avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+  }
+
+.wl-login-nick {
+    display: none !important;
+  }
+
+/* 输入区占满剩余宽度 */
+  .wl-comment > .wl-panel {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+/* 评论计数与排序：仿 .tk-comments-title */
+  .wl-meta-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin: 12px 0 0 !important;
+    padding: 0 0 8px !important;
+  }
+
+.wl-count {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    color: var(--c-text) !important;
+  }
+
+.wl-sort {
+    display: flex !important;
+    gap: 2px !important;
+  }
+
+.wl-sort li {
+    font-size: 0.8125rem !important;
+    color: var(--c-text-3) !important;
+    padding: 0.1rem 0.4rem !important;
+    border-radius: 3px !important;
+    cursor: pointer !important;
+    transition: color var(--motion-fast), background-color var(--motion-fast) !important;
+  }
+
+.wl-sort li.active,
+  .wl-sort li:hover {
+    color: var(--c-primary) !important;
+    background: var(--c-primary-soft) !important;
+  }
+
+/* 评论列表：仿 twikoo —— 无卡片分割线，只靠上下间距 */
+  .wl-cards {
+    padding: 0 !important;
+  }
+
+.wl-card-item {
+    padding: 0 !important;
+  }
+
+/* 嵌套回复：子头像对齐父级正文左边缘（同 twikoo） */
+  .wl-card-item .wl-card-item {
+    padding-inline-start: 0 !important;
+  }
+
+.wl-card {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+/* 评论之间 16px（= .tk-comment 的 margin-top: 16px） */
+  /* 评论之间 12px（比参考站 16px 再收一档） */
+  .wl-card-item + .wl-card-item {
+    margin-top: 12px !important;
+  }
+
+/* Waline 把 meta（归属地/浏览器/系统）放在昵称下面，重排到正文之后 */
+  .wl-card > * {
+    order: 5 !important;
+  }
+
+.wl-card > .wl-head {
+    order: 1 !important;
+  }
+
+.wl-card > .wl-content {
+    order: 2 !important;
+  }
+
+.wl-card > .wl-meta {
+    order: 3 !important;
+  }
+
+.wl-card > .wl-quote {
+    order: 4 !important;
+  }
+
+.wl-card:first-child {
+    margin-inline-start: 0 !important;
+  }
+
+/* 头像：40px 圆形、无边框，右侧 16px（= .tk-avatar） */
+  .wl-cards .wl-user {
+    margin-inline-end: 16px !important;
+  }
+
+.wl-user-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    margin-right: 0 !important;
+  }
+
+/* 嵌套回复头像 32px、间距 12px */
+  .wl-quote .wl-user-avatar {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+.wl-quote .wl-user {
+    margin-inline-end: 12px !important;
+  }
+
+/* 头部行：昵称 + 时间 + 右侧赞/回复（.tk-meta 与 .tk-action 共一行） */
+  .wl-head {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+    overflow: visible !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    min-height: 22px !important;
+  }
+
+/* 昵称 16px，时间 13.3px，与 .tk-nick / .tk-time 对齐 */
+  .wl-nick {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    color: var(--c-text) !important;
+    text-decoration: none !important;
+  }
+
+.wl-nick:hover {
+    color: var(--c-primary) !important;
+  }
+
+.wl-time {
+    font-size: 0.8125rem !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+    color: var(--c-text-3) !important;
+    margin: 0 !important;
+  }
+
+/* 赞 / 回复：靠右的小蓝色图标，间距 8px（= .tk-action-link 的 margin-left） */
+  .wl-comment-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    float: none !important;
+    margin-inline-start: auto !important;
+    line-height: 1 !important;
+  }
+
+.wl-card .wl-like,
+  .wl-card .wl-reply,
+  .wl-card .wl-edit,
+  .wl-card .wl-delete {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 0 !important;
+    color: var(--tk-action) !important;
+    font-size: 0.75rem !important;
+    line-height: 1 !important;
+    transition: color var(--motion-fast) !important;
+  }
+
+.wl-card .wl-like svg,
+  .wl-card .wl-reply svg,
+  .wl-card .wl-edit svg,
+  .wl-card .wl-delete svg {
+    width: 16px !important;
+    height: 16px !important;
+    display: block !important;
+  }
+
+.wl-card .wl-like:hover,
+  .wl-card .wl-reply:hover,
+  .wl-card .wl-like.active {
+    color: var(--tk-action-hover) !important;
+  }
+
+/* 博主等身份徽章 */
+  .wl-badge {
+    background: var(--c-primary-soft) !important;
+    color: var(--c-primary) !important;
+    border: 1px solid var(--c-primary-ring) !important;
+    border-radius: 3px !important;
+    padding: 0.04rem 0.35rem !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+  }
+
+/* 底部元信息（归属地 / 浏览器 / 系统）：仿 .tk-extra —— 上 8px、右 12px */
+  .wl-meta {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0 12px !important;
+    margin: 6px 12px 0 0 !important;
+    line-height: 1.4 !important;
+  }
+
+.wl-meta > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background: transparent !important;
+    color: var(--c-text-3) !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 0.75rem !important;
+    line-height: 1.4 !important;
+  }
+
+.wl-meta > span::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    opacity: 0.75;
+  }
+
+.wl-addr::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E");
+  }
+
+.wl-browser::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.6a15 15 0 0 0-1.4-3.7A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.6 1.9 4h-3.8C10.5 6.6 11.2 5.2 12 4zM4.3 14a8 8 0 0 1 0-4h3a19 19 0 0 0 0 4h-3zm.8 2h2.6a15 15 0 0 0 1.4 3.7A8 8 0 0 1 5.1 16zm2.6-8H5.1a8 8 0 0 1 4-3.7A15 15 0 0 0 7.7 8zM12 20c-.8-1.2-1.5-2.6-1.9-4h3.8c-.4 1.4-1.1 2.8-1.9 4zm2.3-6H9.7a17 17 0 0 1 0-4h4.6a17 17 0 0 1 0 4zm.6 5.7a15 15 0 0 0 1.4-3.7h2.6a8 8 0 0 1-4 3.7zM16.7 14a19 19 0 0 0 0-4h3a8 8 0 0 1 0 4h-3z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.6a15 15 0 0 0-1.4-3.7A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.6 1.9 4h-3.8C10.5 6.6 11.2 5.2 12 4zM4.3 14a8 8 0 0 1 0-4h3a19 19 0 0 0 0 4h-3zm.8 2h2.6a15 15 0 0 0 1.4 3.7A8 8 0 0 1 5.1 16zm2.6-8H5.1a8 8 0 0 1 4-3.7A15 15 0 0 0 7.7 8zM12 20c-.8-1.2-1.5-2.6-1.9-4h3.8c-.4 1.4-1.1 2.8-1.9 4zm2.3-6H9.7a17 17 0 0 1 0-4h4.6a17 17 0 0 1 0 4zm.6 5.7a15 15 0 0 0 1.4-3.7h2.6a8 8 0 0 1-4 3.7zM16.7 14a19 19 0 0 0 0-4h3a8 8 0 0 1 0 4h-3z'/%3E%3C/svg%3E");
+  }
+
+.wl-os::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4zm6 11h4v2h-4v-2z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4zm6 11h4v2h-4v-2z'/%3E%3C/svg%3E");
+  }
+
+/* 评论正文：仿 .tk-content —— 16px / 22.4px，用 -3.2px 负边距抵消 0.2rem 段距 */
+  .wl-content {
+    font-size: 1rem !important;
+    line-height: 1.35 !important;
+    color: var(--c-text-1) !important;
+    word-break: break-word !important;
+    margin: 0 !important;
+    padding: 0.15rem 0 0 !important;
+  }
+
+.wl-content p {
+    margin: 0.15rem 0 !important;
+  }
+
+.wl-content > :first-child {
+    margin-top: 0 !important;
+  }
+
+.wl-content > :last-child {
+    margin-bottom: 0 !important;
+  }
+
+/* 「回复 @某人：」行内化，主色提示 */
+  .wl-content .wl-reply-to {
+    float: none !important;
+    display: inline !important;
+    margin: 0 0.15rem 0 0 !important;
+    color: var(--c-primary) !important;
+    font-weight: 500 !important;
+  }
+
+/* 代码行内块：去圆角，与正文区块一致 */
+  .wl-content code {
+    font-family: var(--font-mono) !important;
+    background: var(--c-bg-2) !important;
+    color: var(--c-primary-strong) !important;
+    padding: 0.1rem 0.3rem !important;
+    border-radius: 0 !important;
+    font-size: 0.88em !important;
+  }
+
+.wl-content pre {
+    background: var(--c-bg-2) !important;
+    border-radius: 0 !important;
+    padding: 0.6rem 0.8rem !important;
+    border: 1px solid var(--c-border-soft) !important;
+    overflow-x: auto !important;
+    margin: 0.4rem 0 !important;
+  }
+
+.wl-content pre code {
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+/* 预览区：与正文保持同一套去圆角规则 */
+  .wl-preview {
+    border-radius: 0 !important;
+    padding: 0 0.5rem 0.5rem !important;
+  }
+
+.wl-preview .wl-content {
+    border-radius: 0 !important;
+    padding: 0.25rem 0 !important;
+    min-height: 0 !important;
+  }
+
+.wl-preview h4 {
+    margin: 0.4rem 0 0.3rem !important;
+    font-size: 0.875rem !important;
+  }
+
+.wl-preview hr {
+    margin: 0.5rem 0 !important;
+    border-color: var(--c-border-soft) !important;
+  }
+
+/* 嵌套区：去掉背景与竖线，只留顶部间距（回贴头像对齐父正文） */
+  .wl-quote {
+    background: transparent !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 8px 0 0 !important;
+    color: inherit !important;
+    font-size: inherit !important;
+  }
+
+/* 楼中楼折叠：默认只显示前 1 条，其余隐藏 */
+  .wl-quote .wl-card-item[hidden] {
+    display: none !important;
+  }
+
+/* 展开/收起按钮：左对齐的小文字链接 */
+  .wl-quote-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 4px 0 0;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--c-primary);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background var(--motion-fast), color var(--motion-fast);
+  }
+
+.wl-quote-toggle:hover {
+    background: var(--c-primary-soft);
+    color: var(--c-primary-strong);
+  }
+
+.wl-quote-toggle svg {
+    width: 12px;
+    height: 12px;
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+.wl-quote-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+/* 底部回复按钮微交互 */
+  .wl-reply,
+  .wl-like {
+    color: var(--c-text-3) !important;
+    font-size: 0.8125rem !important;
+    transition: color var(--motion-fast) !important;
+    cursor: pointer !important;
+  }
+
+.wl-reply:hover,
+  .wl-like:hover {
+    color: var(--c-primary) !important;
+  }
+
+/* 空评论状态 */
+  .wl-empty {
+    color: var(--c-text-3) !important;
+    font-size: 0.875rem !important;
+    padding: 2rem 1rem !important;
+    text-align: center !important;
+  }
+
+/* 表情弹窗 */
+  /* 表情面板：宽屏保持 526px，窄屏不超过编辑器宽度，不溢出视口 */
+  .wl-emoji-popup {
+    border-radius: 6px !important;
+    border: 1px solid var(--c-border) !important;
+    background: var(--c-bg) !important;
+    box-shadow: var(--shadow-2) !important;
+    box-sizing: border-box !important;
+    max-width: min(526px, calc(100vw - 2rem)) !important;
+    width: calc(100% - 1.5rem) !important;
+    inset-inline-start: 0.75rem !important;
+  }
+
+.wl-emoji-popup .wl-tab-wrapper {
+    max-height: 200px !important;
+    padding: 0.5rem !important;
+    overscroll-behavior: contain;
+  }
+
+.wl-emoji-popup .wl-emoji {
+    width: 1.6rem !important;
+    height: 1.6rem !important;
+    max-width: 1.6rem !important;
+    max-height: 1.6rem !important;
+  }
+
+/* 表情按钮格：均分排布，窄屏也能整齐成格 */
+  .wl-emoji-popup .wl-tab-wrapper button {
+    box-sizing: border-box !important;
+    width: calc(100% / 8) !important;
+    margin: 0 !important;
+    padding: 0.15rem 0 !important;
+    line-height: 1 !important;
+  }
+
+.wl-emoji-popup .wl-tabs {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+
+.wl-emoji-popup .wl-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+/* 底部署名：仿 .tk-footer，右对齐小字 */
+  .wl-power {
+    margin-top: 0.7rem !important;
+    font-size: 0.75rem !important;
+    color: var(--c-text-3) !important;
+    padding: 0 !important;
+    text-align: end !important;
+    opacity: 0.7 !important;
+    transition: opacity var(--motion-fast) !important;
+  }
+
+.wl-power:hover {
+    opacity: 1 !important;
+  }
+
+.wl-power a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+@media (max-width: 480px) {
+.wl-emoji-popup .wl-tab-wrapper button {
+      width: calc(100% / 7) !important;
+    }
+}
+
+@media (max-width: 640px) {
+.wl-header-item {
+      flex: 1 1 100% !important;
+    }
+}
+
+/* 窄屏：表情面板向左回拉对齐编辑器左边，宽度用 % 避免 100vw 含滚动条 */
+@media (max-width: 640px) {
+  .wl-emoji-popup {
+    width: calc(100% + 1.2rem) !important;
+    max-width: calc(100% + 1.2rem) !important;
+    inset-inline-start: -0.6rem !important;
+    left: auto !important;
+    right: auto !important;
+  }
+}
