@@ -1873,11 +1873,14 @@ a.tag:hover {
   opacity: .9;
 }
 
+/*
+ * 摘要不折断、不截断：完整展示。
+ * 之前是 -webkit-line-clamp:2，在窄屏会把正文切掉半句。
+ * text-wrap:pretty 只影响折行位置，不会丢内容。
+ */
 .title .dynamic span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
+  text-wrap: pretty;
 }
 
 /* 许可协议（仿 .post-footer） */
