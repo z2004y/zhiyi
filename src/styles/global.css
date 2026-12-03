@@ -4851,6 +4851,26 @@ html:not([data-theme=dark]) {
     padding: 1.6rem;
   }
 
+  /*
+   * 标签云：手机端收紧内边距和间距。
+   * 22 个标签在 320px 下原本要占 11 行，收紧后能排得更紧。
+   */
+  .tag-cloud {
+    gap: .4rem;
+  }
+
+  .tag-cloud-item {
+    gap: .3rem;
+    padding: .3rem .6rem;
+    min-height: 36px;
+    font-size: .84rem;
+  }
+
+  .tag-cloud-item small {
+    padding-left: .25rem;
+    font-size: .68rem;
+  }
+
   .section-heading {
     /* 手机端保持一行：标题左、计数右 */
     flex-direction: row;
