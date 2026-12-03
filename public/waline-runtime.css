@@ -272,7 +272,21 @@
     object-fit: cover !important;
   }
 
+/*
+ * 只藏喏称文字，不能藏整个 <a>！
+ * Waline 的结构是：<a class="wl-login-nick"><img src=avatar></a>
+ * 头像</em>被包在这个 <a> 里，给它 display:none 会把头像也一起干掉，
+ * 看到的就是一个空框（“透明头像”）。
+ */
 .wl-login-nick {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    overflow: hidden !important;
+    display: block !important;
+  }
+
+  /* 只隐藏文字的那个同名 <a>（第二个，无子元素 img） */
+  a.wl-login-nick:not(:has(img)) {
     display: none !important;
   }
 

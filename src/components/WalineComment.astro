@@ -253,10 +253,29 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
         return hex(a0) + hex(b0) + hex(c0) + hex(d0);
       }
 
+      /**
+       * 头像域名换成国内可达的镜像。
+       * Waline 服务端下发的是 www.gravatar.com 地址，国内直连经常超时，
+       * img 加载失败就只剩个空框（看起来像“透明头像”）。
+       *
+       * 注意：只换域名，不动路径和参数——hash 已经由服务端算好（还可能带
+       * 用户自定义头像），重新 md5 邮箱反而会把非 gravatar 头像搞丢。
+       */
+      function toReachableAvatar(url: string | null | undefined): string | null {
+        if (!url) return null;
+        const trimmed = url.trim();
+        if (!trimmed) return null;
+        /* 已经是相对地址或 data/blob，原样返回 */
+        if (!/^https?:\/\//i.test(trimmed)) return trimmed;
+        return trimmed
+          .replace(/^https?:\/\/(www\.)?gravatar\.com\//i, 'https://cravatar.com/')
+          .replace(/^https?:\/\/secure\.gravatar\.com\//i, 'https://cravatar.com/');
+      }
+
       function avatarUrlFromMail(mail: string): string | null {
         const m = mail.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return null;
-        return `https://cravatar.cn/avatar/${md5(m)}?d=identicon&s=80`;
+        return `https://cravatar.com/avatar/${md5(m)}?d=mp&s=80`;
       }
 
       /** 读取当前登录账号的邮箱（Waline 存在这两个键里） */
@@ -274,19 +293,60 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
         return pick('WALINE_USER') || pick('WALINE_USER_META');
       }
 
+      /** 读取登录态里的头像字段（Waline 把用户信息存在 WALINE_USER） */
+      function readLoggedInAvatar(): string | null {
+        try {
+          const raw = localStorage.getItem('WALINE_USER');
+          if (!raw) return null;
+          const obj = JSON.parse(raw) as { avatar?: unknown };
+          return typeof obj?.avatar === 'string' && obj.avatar.trim() ? obj.avatar.trim() : null;
+        } catch {
+          return null;
+        }
+      }
+
       /**
-       * 登录后的头像同步。
-       * Waline 登录态头像的 src 由服务端返回，默认指向 gravatar.com，
-       * 国内常常直连失败，于是评论框头像跟未登录时的 cravatar 预览对不上。
-       * 这里直接改写 src，不动 Waline 自己的布局。
+       * 登录后的头像修正。
+       *
+       * 优先级：
+       *   1. 服务端下发的 avatar（用户真正设置过的头像，可能是外链）→ 只换域名
+       *   2. 没下发 → 用邮箱的 md5 去 cravatar 取
+       *
+       * 同时把评论列表里所有 gravatar.com 头像也换域名 ——
+       * 修完登录框却让列表里其他头像继续转圈，没什么意义。
        */
       function syncLoggedInAvatar(host: HTMLElement) {
         const img = host.querySelector<HTMLImageElement>('.wl-login-info .wl-avatar img');
         if (!img) return;
-        const mail = readLoggedInMail();
-        if (!mail) return;
-        const url = avatarUrlFromMail(mail);
-        if (url && img.getAttribute('src') !== url) img.src = url;
+        if (img.dataset.avatarFixed === '1') return;
+
+        const served = readLoggedInAvatar();
+        const target = toReachableAvatar(served) ?? avatarUrlFromMail(readLoggedInMail());
+        if (!target) return;
+
+        img.dataset.avatarFixed = '1';
+        if (img.getAttribute('src') !== target) img.src = target;
+
+        /* 加载失败时回退到邮箱 hash（服务端给的外链可能已过期） */
+        img.addEventListener(
+          'error',
+          () => {
+            const fallback = avatarUrlFromMail(readLoggedInMail());
+            if (fallback && img.getAttribute('src') !== fallback) img.src = fallback;
+          },
+          { once: true },
+        );
+      }
+
+      /** 把评论列表里所有 gravatar.com 头像换成可达镜像（幂等） */
+      function fixCommentAvatars(host: HTMLElement) {
+        host.querySelectorAll<HTMLImageElement>('img.wl-user-avatar').forEach((img) => {
+          if (img.dataset.avatarFixed === '1') return;
+          const src = img.getAttribute('src');
+          const next = toReachableAvatar(src);
+          if (next && next !== src) img.src = next;
+          img.dataset.avatarFixed = '1';
+        });
       }
 
       function setupAvatarPreview() {
@@ -355,15 +415,23 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
 
         if (attach()) {
           syncLoggedInAvatar(host);
+          fixCommentAvatars(host);
           return;
         }
 
         const mo = new MutationObserver(() => {
           if (!attach()) return;
           syncLoggedInAvatar(host);
+          fixCommentAvatars(host);
           mo.disconnect();
-          /* 登录/退出登录会重建 .wl-login-info，换一个只负责头像的观察器 */
-          const avatarMo = new MutationObserver(() => syncLoggedInAvatar(host));
+          /*
+           * 登录/退出登录会重建 .wl-login-info，翻页/展开回复会加新头像，
+           * 所以留一个长期观察器同时管这两件事。
+           */
+          const avatarMo = new MutationObserver(() => {
+            syncLoggedInAvatar(host);
+            fixCommentAvatars(host);
+          });
           avatarMo.observe(host, { childList: true, subtree: true });
         });
         mo.observe(host, { childList: true, subtree: true });
