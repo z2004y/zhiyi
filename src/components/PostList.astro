@@ -30,7 +30,17 @@ const categoryCounts = categories.map((cat) => ({
       }
     </div>
     <div class="sort-group" role="group" aria-label="排序">
-      <button class="chip" type="button" data-sort="date" aria-pressed="true">发布</button>
+      <button
+        class="chip chip-sort-updated is-sort-date"
+        type="button"
+        data-sort="date"
+        aria-pressed="true"
+        aria-label="按发布日期排序"
+        title="按发布日期排序"
+      >
+        <Icon name="calendar" />
+        <span class="sr-only">发布</span>
+      </button>
       <button
         class="chip chip-sort-updated"
         type="button"
