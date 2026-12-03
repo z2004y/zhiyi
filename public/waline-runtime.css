@@ -358,7 +358,12 @@
 /* 评论之间 16px（= .tk-comment 的 margin-top: 16px） */
   /* 评论之间 12px（比参考站 16px 再收一档） */
   .wl-card-item + .wl-card-item {
-    margin-top: 12px !important;
+    margin-top: 8px !important;
+  }
+
+  /* 楼中楼里的回复再紧凑一点 */
+  .wl-quote .wl-card-item + .wl-card-item {
+    margin-top: 6px !important;
   }
 
 /* Waline 把 meta（归属地/浏览器/系统）放在昵称下面，重排到正文之后 */
@@ -495,11 +500,14 @@
 /* 底部元信息（归属地 / 浏览器 / 系统）：仿 .tk-extra —— 上 8px、右 12px */
   .wl-meta {
     display: flex !important;
-    flex-wrap: wrap !important;
+    /* 强制单行：之前 wrap 在窄屏会折成两行 */
+    flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 0 12px !important;
+    gap: 0 10px !important;
     margin: 6px 12px 0 0 !important;
     line-height: 1.4 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
   }
 
 .wl-meta > span {
@@ -513,6 +521,17 @@
     margin: 0 !important;
     font-size: 0.75rem !important;
     line-height: 1.4 !important;
+    /* 不换行，超长时自己 inline-end 截断 */
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+  }
+
+/* 最后一项允许收缩，保证前面几项始终在一行内 */
+  .wl-meta > span:last-child {
+    flex: 0 1 auto !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
 
 .wl-meta > span::before {
