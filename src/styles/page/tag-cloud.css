@@ -1,0 +1,54 @@
+/* 标签云样式
+ * 仅 tags/index.astro 使用 —— 从 global.css 拆出，让其他页面不必下载。
+ */
+
+.tag-cloud {
+  flex-wrap: wrap;
+  gap: .6rem;
+  display: flex;
+}
+
+.tag-cloud-item {
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  background: var(--c-card);
+  min-height: 42px;
+  color: var(--c-text);
+  transition: border-color var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast);
+  align-items: center;
+  gap: .45rem;
+  padding: .4rem .9rem;
+  font-size: .88rem;
+  display: inline-flex;
+}
+
+.tag-cloud-item:hover {
+  border-color: var(--c-primary-ring);
+  box-shadow: var(--shadow-1);
+  color: var(--c-primary-strong);
+  transform: translateY(-2px);
+}
+
+.tag-cloud-item small {
+  border-left: 1px solid var(--c-border);
+  color: var(--c-text-3);
+  padding-left: .35rem;
+  font-size: .72rem;
+}
+
+@media (width<=520px) {
+
+
+  .tag-cloud-item {
+    gap: .3rem;
+    padding: .3rem .6rem;
+    min-height: 36px;
+    font-size: .84rem;
+  }
+
+
+  .tag-cloud-item small {
+    padding-left: .25rem;
+    font-size: .68rem;
+  }
+}

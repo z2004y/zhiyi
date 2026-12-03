@@ -9,9 +9,11 @@ import Icon from './Icon.astro';
 interface Props {
   post: CollectionEntry<'blog'>;
   index?: number;
+  /** 首屏是否隐藏（分页时第 1 页以外的卡片）。服务端先标好，避免加载后重排 */
+  hidden?: boolean;
 }
 
-const { post, index = 0 } = Astro.props;
+const { post, index = 0, hidden = false } = Astro.props;
 const { title, description, pubDate, updatedDate, heroImage, category, tags, featured } = post.data;
 const minutes = readingTime(post);
 const href = `/blog/${post.id}/`;
@@ -24,6 +26,7 @@ const href = `/blog/${post.id}/`;
   data-date={pubDate.toISOString()}
   data-updated={(updatedDate ?? pubDate).toISOString()}
   data-title={title}
+  hidden={hidden}
   style={`--delay:${Math.min(index, 8) * 45}ms`}
 >
   <a class="article-card__link" href={href} aria-label={`阅读：${title}`}></a>

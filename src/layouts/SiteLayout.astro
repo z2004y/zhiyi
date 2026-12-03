@@ -414,18 +414,27 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         syncFontState();
         restoreSidebarDocked();
 
-        /* 非关键：延到空闲帧，避免与首次渲染争主线程 */
-        const enhance = () => {
-          initPostLists();
-          initToc();
-          enhanceReading();
-          initGlobalSearch();
+        /*
+         * 非关键初始化拆成独立空闲任务，一项一个帧。
+         * 四项合在一个回调里会形成一个 200ms+ 的长任务（TBT 主要来源）；
+         * 拆开后单个任务短很多，用户输入能插进来。
+         */
+        const idle: Array<() => void> = [initPostLists, initToc, enhanceReading, initGlobalSearch];
+        const scheduleIdle = (cb: () => void) => {
+          if ('requestIdleCallback' in window) {
+            (window as any).requestIdleCallback(cb, { timeout: 2000 });
+          } else {
+            window.setTimeout(cb, 1);
+          }
         };
-        if ('requestIdleCallback' in window) {
-          (window as any).requestIdleCallback(enhance, { timeout: 2000 });
-        } else {
-          window.setTimeout(enhance, 1);
-        }
+        const runNext = (i = 0) => {
+          if (i >= idle.length) return;
+          scheduleIdle(() => {
+            idle[i]();
+            runNext(i + 1);
+          });
+        };
+        runNext();
       }
 
       /* ---------- 文章筛选、排序与分页 (参考 blog.zhilu.site) ---------- */

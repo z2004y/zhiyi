@@ -1,0 +1,137 @@
+/* 归档 / 标签详情样式
+ * 仅 archive.astro、tags/[tag].astro 使用 —— 从 global.css 拆出，让其他页面不必下载。
+ */
+
+.tag-title-bar {
+  border-bottom: 1px solid var(--c-border-soft);
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  /* 下边距收紧：下面紧跟的是 .archive-year，它自己也带上边距 */
+  margin-bottom: .85rem;
+  padding-bottom: .75rem;
+  display: flex;
+}
+
+.tag-title-bar h1 {
+  color: var(--c-text);
+  font-size: clamp(1.5rem,3.5vw,2rem);
+}
+
+.tag-title-meta a {
+  color: var(--c-text-3);
+  text-decoration: none;
+}
+
+.tag-title-meta a:hover {
+  color: var(--c-primary);
+  text-decoration: underline;
+}
+
+.archive-year {
+  margin-top: 2.25rem;
+}
+
+.archive-year:first-child {
+  margin-top: 0;
+}
+
+.archive-year+.archive-year {
+  margin-top: 2.25rem;
+}
+
+.archive-year h2 {
+  color: var(--c-text);
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: .85rem;
+  font-size: 1.35rem;
+  font-weight: 750;
+  display: flex;
+}
+
+.archive-count {
+  color: var(--c-text-3);
+  background: var(--c-bg-2);
+  border: 1px solid var(--c-border-soft);
+  border-radius: 4px;
+  padding: .12rem .5rem;
+  font-size: .74rem;
+  font-weight: 600;
+}
+
+.archive-year h2:after {
+  content: "";
+  background: var(--c-border-soft);
+  flex: 1;
+  height: 1px;
+  margin-left: .5rem;
+}
+
+.archive-list {
+  gap: .15rem;
+  display: grid;
+}
+
+.archive-item {
+  border-radius: var(--radius-sm);
+  transition: background var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast);
+  border: 1px solid #0000;
+  grid-template-columns: 4.2rem minmax(0,1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .32rem .6rem;
+  display: grid;
+}
+
+.archive-item:hover {
+  background: var(--c-card);
+  border-color: var(--c-border-soft);
+  transform: translate(4px);
+}
+
+.archive-item time {
+  color: var(--c-text-3);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  font-size: .8rem;
+}
+
+.archive-item .archive-title {
+  color: var(--c-text);
+  transition: color var(--motion-fast);
+  font-size: .92rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.archive-item:hover .archive-title {
+  color: var(--c-primary);
+}
+
+.archive-item .category-name {
+  color: var(--c-text-3);
+  border-radius: var(--radius-sm);
+  background: var(--c-bg-2);
+  align-items: center;
+  gap: .3rem;
+  padding: .08rem .4rem;
+  font-size: .72rem;
+  display: inline-flex;
+}
+
+@media (width<=520px) {
+
+
+  .archive-item {
+    grid-template-columns: 3.6rem minmax(0,1fr);
+    gap: .5rem;
+    padding: .3rem .45rem;
+  }
+
+
+  .archive-item .category-name {
+    display: none;
+  }
+}

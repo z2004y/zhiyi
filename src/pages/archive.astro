@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { categoryColor } from '../consts';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/page/archive.css';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),

@@ -8,6 +8,10 @@ interface Props {
 }
 
 const { posts } = Astro.props;
+/* 分页大小：与 SiteLayout 读取的 data-page-size 一致，服务端先把第 1 页以外标 hidden，
+   避免加载后为了分页再触发一次列表重排 */
+const PAGE_SIZE = 6;
+
 const categories = [...new Set(posts.map((post) => post.data.category))];
 const categoryCounts = categories.map((cat) => ({
   name: cat,
@@ -15,7 +19,7 @@ const categoryCounts = categories.map((cat) => ({
 }));
 ---
 
-<section class="post-list" data-post-list data-view="list" data-page-size="6" data-sort-mode="date" aria-label="文章列表">
+<section class="post-list" data-post-list data-view="list" data-page-size={PAGE_SIZE} data-sort-mode="date" aria-label="文章列表">
   <div class="post-toolbar">
     <div class="filter-group" role="group" aria-label="按分类筛选">
       <button class="chip" type="button" data-filter="all" aria-pressed="true">
@@ -65,7 +69,7 @@ const categoryCounts = categories.map((cat) => ({
   </div>
 
   <div class="post-grid" data-post-grid>
-    {posts.map((post, index) => <ArticleCard post={post} index={index} />)}
+    {posts.map((post, index) => <ArticleCard post={post} index={index} hidden={index >= PAGE_SIZE} />)}
   </div>
 
   <p class="empty-state" data-empty-state hidden>这个分类下还没有文章，换个分类看看吧。</p>

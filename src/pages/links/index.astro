@@ -3,6 +3,7 @@ import { AUTHOR, FRIEND_LINKS, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '..
 import Icon from '../../components/Icon.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import WalineComment from '../../components/WalineComment.astro';
+import '../../styles/page/links.css';
 
 const groups = new Map<string, typeof FRIEND_LINKS>();
 for (const friend of FRIEND_LINKS) {

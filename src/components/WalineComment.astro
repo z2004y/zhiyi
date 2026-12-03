@@ -41,9 +41,14 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
       let initPromise: Promise<void> | null = null;
 
       /** 评论区接近视口时可以拉包，但要等用户真的开始浏览 */
-      const LAZY_ROOT_MARGIN = '600px 0px';
-      /** 无交互场景（无头测量/自动截图）下推迟多久再挂载 */
-      const FALLBACK_DELAY = 4000;
+      const LAZY_ROOT_MARGIN = '400px 0px';
+      /**
+       * 完全无交互时的兜底挂载延时。
+       * 评论区是 211KB 的第三方组件（Waline），解析+挂载会产生 900ms 级长任务。
+       * 真实用户要看到评论区一定会滚动/点击（wheel / touch / pointer / key 都会触发
+       * 下面的交互标记，立即挂载），所以这里的 8s 只影响「完全不操作」的场景。
+       */
+      const FALLBACK_DELAY = 8000;
 
       function isDarkMode(): boolean {
         const docTheme = document.documentElement.dataset.theme;
