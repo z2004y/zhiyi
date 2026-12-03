@@ -123,7 +123,6 @@ const fullAvatarUrl = `${currentOrigin}${AUTHOR.avatar}`;
                 <span class="field-val">{SITE_TITLE}</span>
                 <button type="button" class="btn-copy-field" data-copy-btn={SITE_TITLE} aria-label="复制名称">
                   <Icon name="copy" />
-                  <span>复制</span>
                 </button>
               </div>
               <div class="copy-field-item">
@@ -131,7 +130,6 @@ const fullAvatarUrl = `${currentOrigin}${AUTHOR.avatar}`;
                 <span class="field-val">{SITE_URL}</span>
                 <button type="button" class="btn-copy-field" data-copy-btn={SITE_URL} aria-label="复制网址">
                   <Icon name="copy" />
-                  <span>复制</span>
                 </button>
               </div>
               <div class="copy-field-item">
@@ -139,7 +137,6 @@ const fullAvatarUrl = `${currentOrigin}${AUTHOR.avatar}`;
                 <span class="field-val">{fullAvatarUrl}</span>
                 <button type="button" class="btn-copy-field" data-copy-btn={fullAvatarUrl} aria-label="复制头像链接">
                   <Icon name="copy" />
-                  <span>复制</span>
                 </button>
               </div>
               <div class="copy-field-item">
@@ -147,7 +144,6 @@ const fullAvatarUrl = `${currentOrigin}${AUTHOR.avatar}`;
                 <span class="field-val">{SITE_DESCRIPTION}</span>
                 <button type="button" class="btn-copy-field" data-copy-btn={SITE_DESCRIPTION} aria-label="复制简介">
                   <Icon name="copy" />
-                  <span>复制</span>
                 </button>
               </div>
             </div>
@@ -191,7 +187,6 @@ avatar: https://your-domain.com/avatar.jpg
 descr: 你的博客一句话简介`}</code></pre>
             <button type="button" class="btn-copy-template" data-copy-template aria-label="一键复制申请模板">
               <Icon name="copy" />
-              <span>复制</span>
             </button>
           </div>
         </div>
@@ -234,13 +229,9 @@ descr: 你的博客一句话简介`}</code></pre>
         if (!text) return;
         try {
           await navigator.clipboard.writeText(text);
-          const label = btn.querySelector('span');
-          const orig = label?.textContent || '复制';
-          if (label) label.textContent = '已复制';
           btn.classList.add('is-copied');
           document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: `已复制：${text}` } }));
           setTimeout(() => {
-            if (label) label.textContent = orig;
             btn.classList.remove('is-copied');
           }, 1800);
         } catch {
@@ -257,12 +248,9 @@ descr: 你的博客一句话简介`}</code></pre>
       if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
-        const label = templateBtn.querySelector('span');
-        if (label) label.textContent = '已复制模板';
         templateBtn.classList.add('is-copied');
         document.dispatchEvent(new CustomEvent('site-toast', { detail: { message: '申请模板已复制到剪贴板' } }));
         setTimeout(() => {
-          if (label) label.textContent = '复制';
           templateBtn.classList.remove('is-copied');
         }, 1800);
       } catch {

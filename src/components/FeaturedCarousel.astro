@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -45,6 +46,26 @@ const { posts } = Astro.props;
             ))}
           </div>
         </div>
+
+        {/* 左右翻页按钮：只在触屏宽度显示（窄屏无法用鼠标滚轮） */}
+        <button
+          class="featured-nav featured-nav--prev"
+          type="button"
+          data-carousel-prev
+          aria-label="上一组文章"
+          title="上一组"
+        >
+          <Icon name="chevron-left" />
+        </button>
+        <button
+          class="featured-nav featured-nav--next"
+          type="button"
+          data-carousel-next
+          aria-label="下一组文章"
+          title="下一组"
+        >
+          <Icon name="chevron-right" />
+        </button>
       </div>
     </section>
   )
@@ -66,6 +87,40 @@ const { posts } = Astro.props;
         },
         { passive: true }
       );
+
+      /*
+       * 左右翻页按钮（手机端用）：按卡片实测宽度翻一屏，
+       * 到头后把按钮置为 disabled，避免用户白点。
+       */
+      const wrap = viewport.closest('.featured-body-wrap');
+      const prevBtn = wrap?.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+      const nextBtn = wrap?.querySelector<HTMLButtonElement>('[data-carousel-next]');
+
+      if (prevBtn && nextBtn) {
+        const step = () => {
+          const first = viewport.querySelector<HTMLElement>('.featured-item');
+          if (!first) return viewport.clientWidth * 0.8;
+          const gap = parseFloat(getComputedStyle(first.parentElement!).columnGap) || 0;
+          return (first.offsetWidth + gap) * Math.max(1, Math.floor(viewport.clientWidth / (first.offsetWidth + gap)));
+        };
+
+        const syncBtnState = () => {
+          const max = viewport.scrollWidth - viewport.clientWidth;
+          prevBtn.disabled = viewport.scrollLeft <= 1;
+          nextBtn.disabled = viewport.scrollLeft >= max - 1;
+        };
+
+        prevBtn.addEventListener('click', () => {
+          viewport.scrollBy({ left: -step(), behavior: 'smooth' });
+        });
+        nextBtn.addEventListener('click', () => {
+          viewport.scrollBy({ left: step(), behavior: 'smooth' });
+        });
+
+        viewport.addEventListener('scroll', syncBtnState, { passive: true });
+        window.addEventListener('resize', syncBtnState, { passive: true });
+        syncBtnState();
+      }
     });
   }
 

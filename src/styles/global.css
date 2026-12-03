@@ -269,19 +269,23 @@ h6 {
 .blog-shell {
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   /*
-   * 高度策略：
-   *   第 1 行 = 1fr（内容区，至少填满剩余高度）
-   *   第 2 行 = auto（页脚）
-   * 侧栏不能写 height:100dvh，否则会把第 1 行撑到整屏，
-   * 页脚就被顶到视口外。侧栏改为跟随行高（stretch），
-   * 这样它的 footer 能在可视区域底部，页脚也留在视口内。
+   * 页脚贴底（sticky footer）：
+   *   第 1 行 auto = 内容（正文 / 列表）
+   *   第 2 行 1fr  = 剩余高度，页脚靠 align-self:end 坐在它底部
+   *
+   * 内容短时：1fr 吃掉全部剩余空间 → 页脚在视口底部，
+   *   多出来的空白落在页脚下方（页脚内部），而不是正文与页脚之间。
+   * 内容长时：1fr 收缩到页脚自身高度 → 页脚紧跟正文。
+   *
+   * 侧栏高 100dvh 且跨两行（1/1/3/2），所以它不会把第 1 行撑高，
+   * 同时自身高度恒定 —— .sidebar-footer 永远贴在视口底部。
    */
   min-height: 100dvh;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr;
   width: 100%;
   max-width: var(--content-max);
   padding-inline: var(--shell-pad);
-  align-items: stretch;
+  align-items: start;
   column-gap: clamp(1rem,2vw,1.75rem);
   margin-inline: auto;
   display: grid;
@@ -429,9 +433,14 @@ h6 {
 
 .blog-footer {
   grid-area: 2/2/auto/-1;
+  /*
+   * 页脚坐在第 2 行（1fr）的底部：
+   * 内容短时 1fr 会吃掉剩余高度，align-self:end 把页脚贴到视口底部；
+   * 内容长时 1fr 收缩到页脚自身高度，页脚紧跟正文。
+   */
+  align-self: end;
   min-width: 0;
   color: var(--c-text-2);
-  /* 顶部空隙全部去掉：页脚上方本身已有 #main-content 的 padding-bottom 留白 */
   margin-top: 0;
   padding-block: 0 2rem;
   font-size: .86rem;
@@ -439,12 +448,14 @@ h6 {
 
 #blog-sidebar {
   /*
-   * 跨两行（第 1 行内容 + 第 2 行页脚），高度 = 整个 shell = 视口高。
-   * 这样 .sidebar-footer 就落在视口真正的底部，而不会被主站页脚抬起来。
-   * 跨行元素不参与行高计算，所以不会把页脚顶出视口。
+   * 高度恒定为 100dvh，不随页面内容变化 ——
+   * 这样 .sidebar-footer（主题切换 + 社交图标）永远贴在视口底部。
+   *
+   * 跨两行（1/1/3/2）：只有跨行才能既保持 100dvh、又不把页脚顶出视口。
    */
+  height: 100dvh;
   min-height: 0;
-  max-height: 100dvh;
+  align-self: start;
   padding: var(--layout-top-pad) .75rem clamp(1rem, 2vw, 1.5rem);
   scrollbar-width: thin;
   scrollbar-color: var(--c-border) transparent;
@@ -1662,6 +1673,59 @@ a.tag:hover {
 .featured-body-wrap {
   width: 100%;
   position: relative;
+}
+
+/*
+ * 精选文章左右翻页按钮。
+ * 默认隐藏；只在 >=769px（非手机）显示 —— 手机端直接手势横滑更自然，
+ * 而且卡片宽度占满屏幕，叠按钮会挡住封面。
+ */
+.featured-nav {
+  z-index: 2;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--c-border);
+  border-radius: 50%;
+  background: var(--c-card);
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), opacity var(--motion-fast);
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.featured-nav .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.featured-nav--prev {
+  left: -.35rem;
+}
+
+.featured-nav--next {
+  right: -.35rem;
+}
+
+.featured-nav:hover:not(:disabled) {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+
+.featured-nav:disabled {
+  cursor: default;
+  opacity: .3;
+}
+
+@media (width>=769px) {
+  .featured-nav {
+    display: flex;
+  }
 }
 
 .featured-viewport {
@@ -3519,6 +3583,7 @@ html[data-reading-font=serif] .prose p {
   overflow: hidden;
 }
 
+/* 纯图标复制按钮：方形、居中、无文字 */
 .btn-copy-field {
   border: 1px solid var(--c-border);
   border-radius: var(--radius-xs);
@@ -3527,11 +3592,12 @@ html[data-reading-font=serif] .prose p {
   cursor: pointer;
   transition: all var(--motion-fast);
   flex-shrink: 0;
+  justify-content: center;
   align-items: center;
-  gap: .3rem;
-  padding: .25rem .6rem;
-  font-size: .78rem;
-  font-weight: 500;
+  gap: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
   display: inline-flex;
 }
 
@@ -3730,6 +3796,17 @@ html[data-reading-font=serif] .prose p {
   cursor: pointer;
   transition: color var(--motion-fast), opacity var(--motion-fast);
   user-select: none;
+  /*
+   * 预留两行高度：一言文本是异步拉的，从占位短句换成完整句子时
+   * 行数会变（手机端尤其明显），页脚高度一跳就会带动整个底部位移（CLS）。
+   */
+  min-height: 3rem;
+}
+
+@media (width>=769px) {
+  .hitokoto-wrap {
+    min-height: 1.7rem;
+  }
 }
 
 .hitokoto-wrap:hover {
@@ -4452,12 +4529,51 @@ html:not([data-theme=dark]) {
     --sidebar-width: 236px;
   }
 
+  /*
+   * 这一区间侧栏是 fixed 抽屉，不参与网格，只用单列内容。
+   * 保持 grid（不用 flex）：grid 的 1fr 行能把 min-height 的剩余高度
+   * 分给页脚所在行，flex-grow 在「height:auto + min-height」下拿不到。
+   */
+  .blog-shell,
+  .blog-shell.has-aside,
+  .blog-shell.is-post-page,
+  .blog-shell.is-post-page.has-aside,
+  .blog-shell.is-post-page.is-sidebar-docked,
+  .blog-shell.is-post-page.is-sidebar-docked.has-aside {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .blog-shell #main-content {
+    grid-area: 1/1;
+    width: 100%;
+  }
+
+  .blog-shell .blog-footer {
+    grid-area: 2/1;
+    align-self: end;
+    width: 100%;
+  }
+
   .blog-shell.has-aside {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
 
   .blog-shell.is-post-page,
   .blog-shell.is-post-page.has-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /*
+   * 单列覆盖：必须写在上面两条列定义之后，
+   * 否则 .has-aside 的 236px 空列会回来（侧栏已经是 fixed 抽屉）。
+   */
+  .blog-shell,
+  .blog-shell.has-aside,
+  .blog-shell.is-post-page,
+  .blog-shell.is-post-page.has-aside,
+  .blog-shell.is-post-page.is-sidebar-docked,
+  .blog-shell.is-post-page.is-sidebar-docked.has-aside {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -4535,7 +4651,23 @@ html:not([data-theme=dark]) {
   .blog-shell,
   .blog-shell.has-aside {
     padding-inline: 1rem;
-    display: block;
+    /*
+     * 保持 grid 单列（不要 display:block）。
+     * block 会取消 grid 行，页脚就失去「贴底」能力，
+     * 短页面下方会空一大块。
+     */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .blog-shell #main-content {
+    grid-area: 1/1;
+  }
+
+  .blog-shell .blog-footer {
+    grid-area: 2/1;
+    align-self: end;
   }
 
   #main-content {
