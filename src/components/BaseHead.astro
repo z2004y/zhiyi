@@ -37,7 +37,7 @@ const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 />
 <meta name="generator" content={Astro.generator} />
 <link rel="canonical" href={canonicalURL} />
-<link rel="preload" href="/avatar.jpg" as="image" fetchpriority="low" />
+<!-- 头像已内联进 Sidebar（见 Sidebar.astro），不需要再 preload 一份 -->
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />

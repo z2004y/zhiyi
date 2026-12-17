@@ -54,6 +54,37 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
     <div class="toast-stack" data-toast-stack aria-live="polite" aria-atomic="false"></div>
 
     <div class:list={['blog-shell', { 'has-aside': hasAside, 'is-post-page': isPost }]}>
+      {/*
+        首帧前把「侧栏停靠态」贴回 shell：
+        模块脚本是 defer 的，等它执行时页面已经画了一帧折叠态（侧栏 -105% 平移、
+        正文单列居中），initPage 再展开就是一次肉眼可见的跳动。这里在解析阶段
+        同步补上 class，首帧直接就是展开后的布局。删除时记得同步 initPage。
+        展开规则：手动切换过就听存下来的；没切换过则看 document.referrer，
+        同源（从本站其他页面点进来）展开，直接打开/站外打开收起。
+      */}
+      <script is:inline>
+        try {
+          const shell = document.currentScript && document.currentScript.parentElement;
+          if (shell && shell.classList.contains('is-post-page')) {
+            let saved = null;
+            try {
+              saved = localStorage.getItem('post-sidebar-docked');
+            } catch {}
+            let docked;
+            if (saved === '1' || saved === '0') {
+              docked = saved === '1';
+            } else {
+              /* 没手动切换过：从本站其他页面点进来的默认展开，直接/站外打开默认收起 */
+              try {
+                docked = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin;
+              } catch {
+                docked = false;
+              }
+            }
+            if (docked) shell.classList.add('is-sidebar-docked');
+          }
+        } catch {}
+      </script>
       <Sidebar />
 
       <main id="main-content" tabindex="-1">
@@ -150,6 +181,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
       class TopLoadingBar {
         private el: HTMLElement | null = null;
         private timer: number | null = null;
+        private giveUp: number | null = null;
         private progress: number = 0;
         private isRunning: boolean = false;
 
@@ -157,10 +189,10 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           this.el = document.getElementById('top-loading-bar');
         }
 
-        set(p: number) {
+        set(p: number, visible = true) {
           this.progress = Math.min(100, Math.max(0, p));
           if (this.el) {
-            this.el.style.opacity = '1';
+            this.el.style.opacity = visible ? '1' : '0';
             this.el.style.transform = `scaleX(${this.progress / 100})`;
           }
         }
@@ -177,13 +209,22 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
               this.set(this.progress + Math.max(step, 1.2));
             }
           }, 160);
+
+          // 导航被取消时（下载链接、被 preventDefault、点了没跳走）不留死在 85%
+          if (this.giveUp) clearTimeout(this.giveUp);
+          this.giveUp = window.setTimeout(() => this.done(), 8000);
         }
 
         done() {
           if (!this.el) return;
+          if (!this.isRunning) return; // 已经在收尾了，别重复闪一下 100%
           if (this.timer) {
             clearInterval(this.timer);
             this.timer = null;
+          }
+          if (this.giveUp) {
+            clearTimeout(this.giveUp);
+            this.giveUp = null;
           }
           this.set(100);
           this.isRunning = false;
@@ -193,29 +234,52 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
               this.el.style.opacity = '0';
               window.setTimeout(() => {
                 if (!this.isRunning && this.el) {
-                  this.set(0);
+                  this.set(0, false);
                 }
               }, 250);
             }
           }, 200);
+        }
+
+        reset() {
+          if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+          if (this.giveUp) {
+            clearTimeout(this.giveUp);
+            this.giveUp = null;
+          }
+          this.isRunning = false;
+          this.set(0, false);
         }
       }
 
       const pageLoader = new TopLoadingBar();
       (window as any).__topLoader = pageLoader;
 
-      // 首次加载推进与完成
+      // 首次加载：DOMContentLoaded 就收（视觉上已可看），load 与硬超时只做兜底
       pageLoader.start();
-      if (document.readyState === 'complete') {
-        pageLoader.done();
+      const finishLoading = () => pageLoader.done();
+      if (document.readyState !== 'loading') {
+        finishLoading();
       } else {
-        window.addEventListener('load', () => pageLoader.done(), { once: true });
+        document.addEventListener('DOMContentLoaded', finishLoading, { once: true });
       }
+      window.addEventListener('load', finishLoading, { once: true });
+      window.setTimeout(finishLoading, 5000);
+
+      // bfcache 恢复：旧的 timer 和 85% 进度的 DOM 会原样复活，必须先清掉
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) pageLoader.reset();
+        else pageLoader.done();
+      });
 
       // 监听站内链接跳转点击，启动加载条
       document.addEventListener('click', (e) => {
         const anchor = (e.target as Element | null)?.closest<HTMLAnchorElement>('a');
         if (!anchor) return;
+        if (e.defaultPrevented) return;
         const href = anchor.getAttribute('href');
         if (
           href &&
@@ -224,9 +288,12 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           !href.startsWith('tel:') &&
           !href.startsWith('javascript:') &&
           !anchor.target &&
+          !anchor.hasAttribute('download') &&
           !e.ctrlKey &&
           !e.metaKey &&
           !e.shiftKey &&
+          !e.altKey &&
+          e.button === 0 &&
           (href.startsWith('/') || href.startsWith(window.location.origin))
         ) {
           try {
@@ -384,14 +451,24 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         syncMenuAria();
       }
 
+      /** 没手动切换过时：从本站其他页面点进来的默认展开，直接/站外打开默认收起 */
+      function defaultSidebarDocked() {
+        try {
+          return Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+        } catch {
+          return false;
+        }
+      }
+
       function restoreSidebarDocked() {
         const shell = getShell();
         if (!shell?.classList.contains('is-post-page')) return;
-        let saved = '0';
+        let saved: string | null = null;
         try {
-          saved = localStorage.getItem(DOCK_KEY) ?? '0';
+          saved = localStorage.getItem(DOCK_KEY);
         } catch {}
-        shell.classList.toggle('is-sidebar-docked', saved === '1');
+        const docked = saved === '1' || saved === '0' ? saved === '1' : defaultSidebarDocked();
+        shell.classList.toggle('is-sidebar-docked', docked);
         syncMenuAria();
       }
 
