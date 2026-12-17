@@ -271,9 +271,84 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
 
       // bfcache 恢复：旧的 timer 和 85% 进度的 DOM 会原样复活，必须先清掉
       window.addEventListener('pageshow', (e) => {
-        if (e.persisted) pageLoader.reset();
-        else pageLoader.done();
+        if (e.persisted) {
+          pageLoader.reset();
+          /* bfcache 回来的旧页面：清掉上一次导航时贴的侧栏过渡标记，下次跳转重新算 */
+          delete document.documentElement.dataset.vtSidebar;
+          try {
+            sessionStorage.removeItem(VT_SIDEBAR_KEY);
+          } catch {}
+        } else {
+          pageLoader.done();
+        }
       });
+
+      /*
+       * 跨页侧栏过渡：两页侧栏一致时，别让 #blog-sidebar 单独做过渡（叠化 = 闪）。
+       * 一致 → 新旧两份都摘掉 view-transition-name，侧栏归入 root（root 组无动画，
+       * 直接像素替换）→ 侧栏纹丝不动；不一致 → 照旧交给 site-sidebar 分组。
+       */
+      const VT_SIDEBAR_KEY = 'vt-sidebar-same';
+
+      /** 侧栏导航当前高亮集合（与 HeaderLink 的 isActive 同规则） */
+      function sidebarActiveKey(pathname: string) {
+        const norm = pathname.replace(/\/$/, '') || '/';
+        const out: string[] = [];
+        document.querySelectorAll<HTMLAnchorElement>('#blog-sidebar a.nav-item').forEach((a) => {
+          const raw = a.getAttribute('href') || '';
+          if (!raw) return;
+          const href = raw.replace(/\/$/, '') || '/';
+          const active = href === '/' ? norm === '/' : norm.startsWith(href);
+          if (active) out.push(href);
+        });
+        return out.join('|');
+      }
+
+      /** /blog/<slug> 是文章页 */
+      function isPostPathname(pathname: string) {
+        const p = pathname.replace(/\/+$/, '');
+        return p.startsWith('/blog/') && p.length > '/blog/'.length;
+      }
+
+      /** 当前屏上侧栏真的可见吗（桌面列 / 抽屉滑出 / display:none / 移出屏外） */
+      function isSidebarVisibleNow() {
+        const el = document.getElementById('blog-sidebar');
+        if (!el) return true;
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.right > 0;
+      }
+
+      /** 目标页侧栏到时会可见吗（桌面文章页未固定展开时是 display:none；小屏是藏在屏外的抽屉） */
+      function isSidebarVisibleOn(pathname: string) {
+        if (!window.matchMedia('(min-width: 1024px)').matches) return false;
+        if (!isPostPathname(pathname)) return true;
+        let saved: string | null = null;
+        try {
+          saved = localStorage.getItem(DOCK_KEY);
+        } catch {}
+        /* 站内跳转 referrer 一定同源：没手动切过就是默认展开 */
+        return saved !== '0';
+      }
+
+      function prepareSidebarCarryOver(targetUrl: URL) {
+        const root = document.documentElement;
+        const same =
+          sidebarActiveKey(window.location.pathname) === sidebarActiveKey(targetUrl.pathname) &&
+          isSidebarVisibleNow() === isSidebarVisibleOn(targetUrl.pathname);
+        if (same) {
+          root.dataset.vtSidebar = 'same';
+          try {
+            /* 存「要去的那一页」的 pathname，新页在 head 里拿自己的 location.pathname 对比 */
+            sessionStorage.setItem(VT_SIDEBAR_KEY, JSON.stringify({ path: targetUrl.pathname }));
+          } catch {}
+        } else {
+          delete root.dataset.vtSidebar;
+          try {
+            sessionStorage.removeItem(VT_SIDEBAR_KEY);
+          } catch {}
+        }
+      }
 
       // 监听站内链接跳转点击，启动加载条
       document.addEventListener('click', (e) => {
@@ -298,9 +373,18 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         ) {
           try {
             const url = new URL(anchor.href, window.location.href);
-            if (url.pathname !== window.location.pathname || url.search !== window.location.search) {
-              pageLoader.start();
+            if (url.pathname === window.location.pathname && url.search === window.location.search) {
+              /*
+               * 点的是当前这一页（已经不是导航）：整页 reload 只是白闪一下。
+               * 没换 hash 就干脆不问浏览器要；换了 hash 的锚点跳转照旧放行。
+               */
+              if (!url.hash || url.hash === window.location.hash) {
+                e.preventDefault();
+              }
+              return;
             }
+            prepareSidebarCarryOver(url);
+            pageLoader.start();
           } catch {}
         }
       });

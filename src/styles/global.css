@@ -3639,6 +3639,15 @@ html[data-reading-font=serif] .prose p {
 }
 
 /*
+ * 两页侧栏一致（上一页点击链接时已登记，新旧两面都在 <html> 上贴了 data-vt-sidebar=same）：
+ * 侧栏不单独成过渡组，归进 root —— root 组 animation:none，直接像素替换，不做叠化 → 侧栏不闪。
+ * 几何位置变了（可见 ↔ 隐藏 / 高亮换项）时不会贴这个属性，仍走 site-sidebar 分组过渡。
+ */
+html[data-vt-sidebar='same'] #blog-sidebar {
+  view-transition-name: none;
+}
+
+/*
  * 同文档的主题切换（switchThemeTo 会给 html 贴 theme-reveal）：
  * 让侧栏不单独成组，跟着整页揭示动画一起走，保持原来的效果。
  */
