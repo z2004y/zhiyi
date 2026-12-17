@@ -3626,6 +3626,37 @@ html[data-reading-font=serif] .prose p {
   color: var(--c-primary-strong);
 }
 
+/*
+ * 跨页面（MPA）视图过渡：左侧栏做快照过渡。
+ *   - 两页侧栏状态一样（同 DOM/尺寸/位置）→ 新旧快照像素完全一致，过渡看不出来 → 不闪；
+ *   - 状态变了（展开/收起/换高亮）→ 新旧快照叠化一下，本来就是变化；
+ *   - 页面主体（root）不参与动画，直接切换，不做整页交叉淡入。
+ * 注：@view-transition { navigation: auto } 的 opt-in 内联在 BaseHead 的 head 里，
+ * 写在这份外部样式表里会跟 CSS 加载竞态。
+ */
+#blog-sidebar {
+  view-transition-name: site-sidebar;
+}
+
+/*
+ * 同文档的主题切换（switchThemeTo 会给 html 贴 theme-reveal）：
+ * 让侧栏不单独成组，跟着整页揭示动画一起走，保持原来的效果。
+ */
+html[data-theme-changing] #blog-sidebar {
+  view-transition-name: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(site-sidebar),
+::view-transition-new(site-sidebar) {
+  animation-duration: var(--motion-fast);
+  animation-timing-function: var(--ease-out);
+}
+
 ::view-transition-group(root) {
   animation-duration: .28s;
   animation-timing-function: var(--ease-out);

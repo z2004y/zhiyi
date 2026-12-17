@@ -42,6 +42,17 @@ const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 
+<!--
+  跨页面（MPA）视图过渡的 opt-in 必须内联在 head：
+  写在外部样式表里会跟 CSS 加载竞态，Chrome 偶尔在样式还没到时判定
+  “ViewTransition opt-in disabled”，过渡就被跳过（实测时好时坏）。
+-->
+<style is:inline>
+  @view-transition {
+    navigation: auto;
+  }
+</style>
+
 <meta property="og:type" content="website" />
 <meta property="og:url" content={Astro.url} />
 <meta property="og:site_name" content={SITE_TITLE} />

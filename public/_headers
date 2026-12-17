@@ -1,0 +1,19 @@
+# Cloudflare Pages 响应头（_headers 文件，构建后随 public/ 一起发布）
+
+# 带内容哈希的构建产物：永久缓存
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 头像（Sidebar 里已内联，这里是 favicon/og:image 等引用）
+/avatar.jpg
+  Cache-Control: public, max-age=86400
+
+# Waline 运行时样式（固定文件名，未带哈希）
+/waline-runtime.css
+  Cache-Control: public, max-age=604800
+
+/rss.xml
+  Cache-Control: public, max-age=3600
+
+/rss.xsl
+  Cache-Control: public, max-age=86400

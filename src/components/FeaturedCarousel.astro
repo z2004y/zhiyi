@@ -23,14 +23,23 @@ const { posts } = Astro.props;
       <div class="featured-body-wrap">
         <div class="featured-viewport z-slide-body" data-carousel-viewport dir="ltr">
           <div class="slide-list">
-            {posts.map((post) => (
+            {posts.map((post, index) => (
               <a
                 class="featured-item slide-item"
                 href={`/blog/${post.id}/`}
                 title={post.data.description || post.data.title}
               >
                 {post.data.heroImage && (
-                  <Image class="cover" src={post.data.heroImage} alt="" width={720} height={450} loading="lazy" />
+                  <Image
+                    class="cover"
+                    src={post.data.heroImage}
+                    alt=""
+                    width={720}
+                    height={450}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 ? 'high' : undefined}
+                    decoding={index === 0 ? 'sync' : 'async'}
+                  />
                 )}
                 <div class="stable-info text-creative">
                   <span class="featured-item-title">{post.data.title}</span>
