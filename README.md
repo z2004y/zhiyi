@@ -96,6 +96,24 @@
    npx wrangler pages deploy dist --project-name=zhiyi
    ```
 
+### 方案三：Cloudflare Workers 静态资源（Workers Builds）
+
+仓库根目录的 `wrangler.jsonc` 已把 `dist/` 声明成纯静态资源（不需要 `@astrojs/cloudflare` 适配器）：
+
+```jsonc
+{
+  "name": "zhiyi",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}
+```
+
+连上 Workers Builds 后，构建命令 `npm run build`、部署命令 `npx wrangler deploy`，提交推送即可自动发布。
+
+> 如果不放这个文件，wrangler 会在构建机上自动跑 `astro add cloudflare`，装上来的新版
+ `@astrojs/cloudflare` 要求 `cloudflare.config.ts` 而不再认 `wrangler.jsonc`，于是重建直接报
+
+ `Found wrangler.jsonc but no cloudflare.config.ts`。
+
 ---
 
 ## 🚀 本地开发与预览
