@@ -145,7 +145,8 @@ function initToc() {
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
-  updateTocState();
+  /* 首次定位放到下一帧：别在 DOM 刚增强完、布局已失效时同步读几何（强制重排） */
+  requestAnimationFrame(updateTocState);
 }
 
 /* ---------- Retypeset 风格的阅读增强 ---------- */
@@ -261,7 +262,6 @@ function enhanceReading() {
   });
 
   ensureZoomOverlay();
-  (window as any).__updateFloatingState?.();
 }
 
 function ensureZoomOverlay() {
