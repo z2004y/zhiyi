@@ -3627,43 +3627,22 @@ html[data-reading-font=serif] .prose p {
 }
 
 /*
- * 跨页面（MPA）视图过渡：左侧栏做快照过渡。
- *   - 两页侧栏状态一样（同 DOM/尺寸/位置）→ 新旧快照像素完全一致，过渡看不出来 → 不闪；
- *   - 状态变了（展开/收起/换高亮）→ 新旧快照叠化一下，本来就是变化；
- *   - 页面主体（root）不参与动画，直接切换，不做整页交叉淡入。
+ * 跨页面（MPA）视图过渡（左侧栏）：
+ *   侧栏永远不单独成过渡组（view-transition-name: none）→ 归进 root，
+ *   root 组 animation:none、直接像素替换 → 侧栏不做交叉叠化，不闪。
+ *   实测（Chrome，/ → /blog）：命中 site-sidebar 分组叠化时侧栏会同时高亮两项、
+ *   整屏被淡化泛白（亮度闪）；归进 root 后逐帧对比侧栏区域差异 < 1/255，干净。
+ *   - 页面主体（root）不参与动画，不做整页交叉淡入。
  * 注：@view-transition { navigation: auto } 的 opt-in 内联在 BaseHead 的 head 里，
  * 写在这份外部样式表里会跟 CSS 加载竞态。
  */
 #blog-sidebar {
-  view-transition-name: site-sidebar;
-}
-
-/*
- * 两页侧栏一致（上一页点击链接时已登记，新旧两面都在 <html> 上贴了 data-vt-sidebar=same）：
- * 侧栏不单独成过渡组，归进 root —— root 组 animation:none，直接像素替换，不做叠化 → 侧栏不闪。
- * 几何位置变了（可见 ↔ 隐藏 / 高亮换项）时不会贴这个属性，仍走 site-sidebar 分组过渡。
- */
-html[data-vt-sidebar='same'] #blog-sidebar {
-  view-transition-name: none;
-}
-
-/*
- * 同文档的主题切换（switchThemeTo 会给 html 贴 theme-reveal）：
- * 让侧栏不单独成组，跟着整页揭示动画一起走，保持原来的效果。
- */
-html[data-theme-changing] #blog-sidebar {
   view-transition-name: none;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
-}
-
-::view-transition-old(site-sidebar),
-::view-transition-new(site-sidebar) {
-  animation-duration: var(--motion-fast);
-  animation-timing-function: var(--ease-out);
 }
 
 ::view-transition-group(root) {

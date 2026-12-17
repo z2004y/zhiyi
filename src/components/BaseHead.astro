@@ -81,22 +81,6 @@ const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
             ? 'dark'
             : 'light'
           : theme;
-
-      /*
-       * 上一页点击链接时登记了「两页侧栏一致」：
-       * 这一屏的 #blog-sidebar 也不单独成过渡组，跟着 root 直换，侧栏不闪。
-       * 必须在这里（head 内联、样式计算前）贴上，晚了快照已经拍过了。
-       */
-      try {
-        const vtSidebar = sessionStorage.getItem('vt-sidebar-same');
-        if (vtSidebar) {
-          sessionStorage.removeItem('vt-sidebar-same');
-          const norm = (p) => (p.replace(/\/+$/, '') || '/');
-          if (norm(JSON.parse(vtSidebar).path || '') === norm(location.pathname)) {
-            document.documentElement.dataset.vtSidebar = 'same';
-          }
-        }
-      } catch {}
     } catch {
       document.documentElement.dataset.theme = 'auto';
       document.documentElement.dataset.readingFont = 'sans';
