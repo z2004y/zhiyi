@@ -17,10 +17,3 @@
 
 /rss.xsl
   Cache-Control: public, max-age=86400
-
-# HTML：边缘缓存 1 小时（s-maxage），浏览器端仍每次回源校验，改版后刷新即生效
-/
-  Cache-Control: public, max-age=0, s-maxage=3600, must-revalidate
-
-/*/
-  Cache-Control: public, max-age=0, s-maxage=3600, must-revalidate
