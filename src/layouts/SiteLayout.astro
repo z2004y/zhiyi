@@ -492,6 +492,23 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         syncMenuAria();
       }
 
+      /* ---------- 页面滚动锁 ----------
+         * 锁在 <html> 上，不锁 <body>：
+         * body 一旦 overflow:hidden，它就成了新的滚动容器，页面里 position:sticky 的
+         * 侧边栏立刻失去粘性，跟着页面上移（滚到底部开搜索时侧栏整个跑出视口）。
+         * 锁 html 时 html 仍是滚动容器，sticky 照常贴顶，滚动位置也不丢；
+         * html 上有 scrollbar-gutter:stable，隐藏滚动条不会引起内容宽度跳动。
+         */
+      function lockPageScroll() {
+        document.documentElement.style.overflow = 'hidden';
+      }
+
+      function unlockPageScroll() {
+        if (document.documentElement.style.overflow === 'hidden') {
+          document.documentElement.style.overflow = '';
+        }
+      }
+
       function initPage() {
         /* 首屏必需：主题、排版、侧栏状态（都只改属性，不读布局） */
         applyTheme(getSavedTheme(), false);
@@ -543,7 +560,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         function openSearch() {
           if (!modal) return;
           modal.showModal();
-          document.body.style.overflow = 'hidden';
+          lockPageScroll();
           if (input) {
             input.value = '';
             input.focus();
@@ -554,7 +571,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         function closeSearch() {
           if (!modal) return;
           modal.close();
-          document.body.style.overflow = '';
+          unlockPageScroll();
           selectedIdx = -1;
         }
 
@@ -600,6 +617,9 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
         input?.addEventListener('input', () => renderSearch(input.value));
 
         closeBtns.forEach((btn) => btn.addEventListener('click', closeSearch));
+
+        /* 原生 ESC 关闭 dialog 时不会走 closeSearch，这里补一次解锁 */
+        modal.addEventListener('close', unlockPageScroll);
 
         modal.addEventListener('click', (e) => {
           if (e.target === modal) closeSearch();
@@ -691,6 +711,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
             if (document.body.style.overflow === 'hidden') {
               document.body.style.overflow = '';
             }
+            unlockPageScroll();
           }
         });
 

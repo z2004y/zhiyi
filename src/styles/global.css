@@ -793,22 +793,11 @@ h6 {
   border-radius: var(--radius-md);
   background: var(--c-card);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow: var(--shadow-1);
   animation: widget-in var(--motion-slow) var(--ease-out) both;
   margin-bottom: 1.15rem;
   padding: 1.15rem;
-}
-
-.widget:nth-child(2) {
-  animation-delay: 60ms;
-}
-
-.widget:nth-child(3) {
-  animation-delay: .12s;
-}
-
-.widget:nth-child(4) {
-  animation-delay: .18s;
 }
 
 .widget-compact-toc {
@@ -1293,6 +1282,7 @@ h6 {
   border-radius: var(--radius-md);
   background: var(--c-card);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow: var(--shadow-1);
   transition: transform var(--motion-duration) var(--ease-out), box-shadow var(--motion-duration), border-color var(--motion-duration);
   animation: float-in var(--motion-slow) var(--ease-out) both;
@@ -3037,6 +3027,7 @@ html[data-reading-font=serif] .prose p {
 .sidebar-overlay {
   z-index: calc(var(--z-overlay) - 1);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--motion-duration);
@@ -3064,6 +3055,7 @@ html[data-reading-font=serif] .prose p {
   border: 1px solid var(--c-border);
   box-shadow: var(--shadow-2);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--motion-duration) var(--ease-out), transform var(--motion-duration) var(--ease-out), border-color var(--motion-fast);
@@ -3181,6 +3173,7 @@ html[data-reading-font=serif] .prose p {
 
 .search-modal-backdrop {
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   background: #0000007a;
   animation: .2s both fade-in;
   position: fixed;
@@ -3196,6 +3189,7 @@ html[data-reading-font=serif] .prose p {
   max-height: min(78vh,620px);
   box-shadow: var(--shadow-3);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   animation: modal-enter .25s var(--ease-spring) both;
   flex-direction: column;
   margin-top: min(12vh,6rem);
@@ -3431,6 +3425,7 @@ html[data-reading-font=serif] .prose p {
 .pagination.sticky {
   z-index: 10;
   -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   position: sticky;
   bottom: min(2rem,5%);
 }
@@ -3553,6 +3548,7 @@ html[data-reading-font=serif] .prose p {
   opacity: 0;
   cursor: zoom-out;
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition: opacity var(--motion-duration) var(--ease-out);
   display: none;
   position: fixed;
@@ -3580,6 +3576,7 @@ html[data-reading-font=serif] .prose p {
   border: 1px solid var(--c-border);
   background: var(--c-card);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   max-width: min(90vw,600px);
   box-shadow: var(--shadow-2);
   color: var(--c-text);

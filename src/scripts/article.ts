@@ -5,6 +5,24 @@
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/*
+ * 页面滚动锁：锁在 <html> 上，不锁 <body>。
+ * body 一旦 overflow:hidden，它就成了新的滚动容器，页面里 position:sticky 的
+ * 侧边栏（文章页桌面端常驻侧栏）立刻失去粘性，跟着页面上移。
+ * 锁 html 时 html 仍是滚动容器，sticky 照常贴顶，滚动位置也不丢；
+ * html 上的 scrollbar-gutter:stable 保证隐藏滚动条不引起内容宽度跳动。
+ * 与 SiteLayout.astro 里的 lockPageScroll/unlockPageScroll 保持同一套逻辑。
+ */
+function lockPageScroll() {
+  document.documentElement.style.overflow = 'hidden';
+}
+
+function unlockPageScroll() {
+  if (document.documentElement.style.overflow === 'hidden') {
+    document.documentElement.style.overflow = '';
+  }
+}
+
 /* ---------- 目录高亮与平滑跟随 (精准几何对齐与文章底部锁定算法) ---------- */
 function initToc() {
   const headings = [...document.querySelectorAll<HTMLElement>(
@@ -287,7 +305,7 @@ function closeZoom() {
     overlay.classList.remove('is-visible');
     overlay.style.display = 'none';
   }
-  document.body.style.overflow = '';
+  unlockPageScroll();
 }
 
 function zoomImage(img: HTMLImageElement) {
@@ -316,7 +334,7 @@ function zoomImage(img: HTMLImageElement) {
     transformOrigin: 'center center',
   });
 
-  document.body.style.overflow = 'hidden';
+  lockPageScroll();
   document.body.appendChild(clone);
   overlay.style.display = 'block';
   overlay.setAttribute('tabindex', '-1');
