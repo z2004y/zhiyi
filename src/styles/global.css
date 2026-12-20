@@ -986,7 +986,9 @@ h6 {
   text-overflow: ellipsis;
   color: inherit;
   border-radius: .5em;
-  padding: .2em .5em;
+  /* 纵向 padding 留到 .3em + min-height 24px：最深层目录项也只有 22.9px 高，达不到 24px 触控目标 */
+  padding: .3em .5em;
+  min-height: 24px;
   text-decoration: none;
   transition: background-color .2s, color .2s;
   display: block;

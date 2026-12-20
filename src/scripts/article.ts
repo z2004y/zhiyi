@@ -35,12 +35,19 @@ function initToc() {
   if (asideTrack) asideTrack.style.transform = '';
   if (!headings.length || !tocEl) return;
 
-  // 注入平滑指示器药丸（紧贴左侧轨道线）
-  let indicator = tocEl.querySelector<HTMLElement>('.toc-indicator');
+  /*
+   * 注入平滑指示器药丸（紧贴左侧轨道线）。
+   * 挂在 .toc-body 而不是 <ol class="toc"> 上：<ol> 的直接子元素只能是 <li>，
+   * 塞一个 <span> 进去会破坏列表语义（Lighthouse a11y: list）。
+   * .toc-body 是 position:relative 且与 .toc 左边缘对齐，坐标算法不用变。
+   */
+  const tocTrack = tocEl.parentElement ?? tocEl;
+  let indicator = tocTrack.querySelector<HTMLElement>('.toc-indicator');
   if (!indicator) {
     indicator = document.createElement('span');
     indicator.className = 'toc-indicator';
-    tocEl.appendChild(indicator);
+    indicator.setAttribute('aria-hidden', 'true');
+    tocTrack.appendChild(indicator);
   }
 
   let lastActiveId: string | null = null;
