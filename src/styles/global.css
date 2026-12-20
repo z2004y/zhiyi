@@ -1902,11 +1902,6 @@ a.tag:hover {
   color: var(--c-primary-strong);
 }
 
-.title .post-meta .meta-sep {
-  color: var(--c-border);
-  user-select: none;
-}
-
 /* 文章摘要行（仿 .dynamic：图标 + 一句话） */
 /* 摘要行：位于标题底部（meta 之后） */
 .title .dynamic {

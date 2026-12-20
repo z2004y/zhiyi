@@ -23,20 +23,13 @@ export const WECHAT_ID = 'easygo_an';
 
 export const ESTABLISHED_YEAR = 2026;
 
-export type CategoryName = '技术' | '开发' | '生活' | '杂谈' | '未分类';
-
-export interface CategoryMeta {
-  color: string;
-  label: CategoryName;
-}
-
-export const CATEGORIES: CategoryMeta[] = [
+export const CATEGORIES = [
   { label: '技术', color: '#3b82f6' },
   { label: '开发', color: '#7c6cff' },
   { label: '生活', color: '#f27373' },
   { label: '杂谈', color: '#24b8a6' },
   { label: '未分类', color: '#94a3b8' },
-];
+] as const;
 
 export function categoryColor(name: string): string {
   return CATEGORIES.find((item) => item.label === name)?.color ?? '#94a3b8';
@@ -141,8 +134,6 @@ export const WALINE_CONFIG = {
     'https://unpkg.com/@waline/emojis@1.4.0/weibo',
     'https://unpkg.com/@waline/emojis@1.4.0/bilibili',
   ],
-  pageview: true,
-  comment: true,
   pageSize: 10,
 };
 

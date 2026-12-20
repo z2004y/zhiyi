@@ -409,10 +409,6 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           btn.classList.toggle('is-serif', isSerif);
           btn.setAttribute('aria-pressed', String(isSerif));
           btn.title = isSerif ? '当前：书页排版（点击切换为现代排版）' : '当前：现代排版（点击切换为书页排版）';
-          const label = btn.querySelector('[data-font-label]');
-          if (label) {
-            label.textContent = isSerif ? '书页' : '现代';
-          }
         });
       }
 
@@ -599,7 +595,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
           }
 
           resultsEl.innerHTML = matched.map((p, idx) => `
-            <a class="search-result-item ${idx === 0 ? 'is-selected' : ''}" href="${p.href}" data-result-idx="${idx}">
+            <a class="search-result-item ${idx === 0 ? 'is-selected' : ''}" href="${p.href}">
               <div class="result-title">${p.title}</div>
               <div class="result-desc">${p.description}</div>
               <div class="result-meta">
@@ -834,7 +830,7 @@ const serializedSearch = JSON.stringify(searchItems).replace(/</g, '\\u003c');
             return;
           }
 
-          const drawerClose = target.closest('[data-sidebar-close], [data-aside-close], [data-sidebar-overlay]');
+          const drawerClose = target.closest('[data-sidebar-close], [data-sidebar-overlay]');
           if (drawerClose) {
             resetMobileDrawer();
             document.body.style.overflow = '';

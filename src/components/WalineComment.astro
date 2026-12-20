@@ -22,8 +22,6 @@ const hasServer = Boolean(WALINE_CONFIG.serverURL && WALINE_CONFIG.serverURL.tri
         data-path={path || ''}
         data-lang={WALINE_CONFIG.lang}
         data-placeholder={WALINE_CONFIG.placeholder}
-        data-pageview={WALINE_CONFIG.pageview ? 'true' : 'false'}
-        data-comment={WALINE_CONFIG.comment ? 'true' : 'false'}
         data-pagesize={WALINE_CONFIG.pageSize}
         data-emojis={JSON.stringify(WALINE_CONFIG.emoji)}
       />

@@ -128,7 +128,8 @@ const { posts } = Astro.props;
 
         viewport.addEventListener('scroll', syncBtnState, { passive: true });
         window.addEventListener('resize', syncBtnState, { passive: true });
-        syncBtnState();
+        /* 首次同步放到下一帧：此时首屏布局已算完，读 scrollWidth 不再触发额外重排 */
+        requestAnimationFrame(syncBtnState);
       }
     });
   }
